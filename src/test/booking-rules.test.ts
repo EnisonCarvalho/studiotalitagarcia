@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { depositSplit, isValidDuration, totals } from "@/lib/booking-rules";
+import { depositSplit, isValidDuration, shouldAutoComplete, totals } from "@/lib/booking-rules";
 
 describe("sinal de 50%", () => {
   it("R$ 24,99 → sinal R$ 12,50 e saldo R$ 12,49", () => {
@@ -13,6 +13,24 @@ describe("sinal de 50%", () => {
       const { deposit, balance } = depositSplit(t, 50);
       expect(deposit + balance).toBe(t);
     }
+  });
+});
+
+describe("conclusão automática no horário de Fortaleza", () => {
+  it("conclui um confirmado cujo término já passou", () => {
+    const now = new Date("2026-11-27T15:00:01-03:00").getTime();
+    expect(shouldAutoComplete("confirmed", "2026-11-27T15:00:00-03:00", now)).toBe(true);
+  });
+
+  it("mantém confirmados futuros ou ainda em andamento", () => {
+    const now = new Date("2026-11-27T15:30:00-03:00").getTime();
+    expect(shouldAutoComplete("confirmed", "2026-11-28T10:00:00-03:00", now)).toBe(false);
+    expect(shouldAutoComplete("confirmed", "2026-11-27T16:00:00-03:00", now)).toBe(false);
+  });
+
+  it("preserva um agendamento cancelado mesmo após o término", () => {
+    const now = new Date("2026-11-27T15:00:01-03:00").getTime();
+    expect(shouldAutoComplete("cancelled", "2026-11-27T15:00:00-03:00", now)).toBe(false);
   });
 });
 

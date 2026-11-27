@@ -1,10 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Loader2, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { LOGO } from "@/content/site";
 import { AgendaTab } from "@/components/admin/agenda-tab";
+import { BookingNotifications } from "@/components/admin/booking-notifications";
 import { ServicesTab, AddonsTab } from "@/components/admin/catalog-tabs";
 import { HoursTab, BlocksTab, SettingsTab } from "@/components/admin/schedule-tabs";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,9 @@ function Admin() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [tab, setTab] = useState<(typeof tabs)[number][0]>("agenda");
+  const [openBookingId, setOpenBookingId] = useState<string | null>(null);
+  const openBooking = useCallback((id: string) => { setTab("agenda"); setOpenBookingId(id); }, []);
+  const clearOpenBooking = useCallback(() => setOpenBookingId(null), []);
   const role = useQuery({
     queryKey: ["is-admin", user.id],
     queryFn: async () => {
@@ -52,7 +56,10 @@ function Admin() {
       <header className="border-b border-border bg-background">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
           <Link to="/" className="flex items-center gap-3"><img src={LOGO} alt="" className="h-10 w-10" /><span className="font-serif text-xl">Painel do Studio</span></Link>
-           <Button variant="ghost" onClick={signOut} className="text-muted-foreground"><LogOut />Sair</Button>
+          <div className="flex items-center gap-1">
+            {role.data && <BookingNotifications userId={user.id} onOpenBooking={openBooking} />}
+            <Button variant="ghost" onClick={signOut} className="text-muted-foreground"><LogOut />Sair</Button>
+          </div>
         </div>
       </header>
       {role.isLoading ? (
@@ -70,7 +77,7 @@ function Admin() {
                  className="rounded-full">{l}</Button>
             ))}
           </nav>
-          {tab === "agenda" && <AgendaTab />}
+          {tab === "agenda" && <AgendaTab openBookingId={openBookingId} onBookingOpened={clearOpenBooking} />}
           {tab === "servicos" && <ServicesTab />}
           {tab === "adicionais" && <AddonsTab />}
           {tab === "horarios" && <HoursTab />}

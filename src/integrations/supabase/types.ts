@@ -396,6 +396,7 @@ export type Database = {
           total_cents: number
         }[]
       }
+      complete_finished_bookings: { Args: never; Returns: number }
       create_booking: {
         Args: {
           _addon_ids: string[]
@@ -437,7 +438,12 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "user"
-      booking_status: "pending" | "confirmed" | "cancelled" | "expired"
+      booking_status:
+        | "pending"
+        | "confirmed"
+        | "cancelled"
+        | "expired"
+        | "completed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -566,7 +572,13 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "user"],
-      booking_status: ["pending", "confirmed", "cancelled", "expired"],
+      booking_status: [
+        "pending",
+        "confirmed",
+        "cancelled",
+        "expired",
+        "completed",
+      ],
     },
   },
 } as const

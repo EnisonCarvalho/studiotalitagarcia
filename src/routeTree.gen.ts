@@ -17,6 +17,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AgendamentoIdRouteImport } from './routes/agendamento.$id'
 import { Route as ApiPublicMercadopagoRouteImport } from './routes/api/public/mercadopago'
+import { Route as ApiPublicJobsCompleteBookingsRouteImport } from './routes/api/public/jobs/complete-bookings'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -57,6 +58,12 @@ const ApiPublicMercadopagoRoute = ApiPublicMercadopagoRouteImport.update({
   path: '/api/public/mercadopago',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsCompleteBookingsRoute =
+  ApiPublicJobsCompleteBookingsRouteImport.update({
+    id: '/api/public/jobs/complete-bookings',
+    path: '/api/public/jobs/complete-bookings',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -66,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/agendamento/$id': typeof AgendamentoIdRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
+  '/api/public/jobs/complete-bookings': typeof ApiPublicJobsCompleteBookingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -75,6 +83,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/agendamento/$id': typeof AgendamentoIdRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
+  '/api/public/jobs/complete-bookings': typeof ApiPublicJobsCompleteBookingsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -86,6 +95,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/agendamento/$id': typeof AgendamentoIdRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
+  '/api/public/jobs/complete-bookings': typeof ApiPublicJobsCompleteBookingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -97,6 +107,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/agendamento/$id'
     | '/api/public/mercadopago'
+    | '/api/public/jobs/complete-bookings'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -106,6 +117,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/agendamento/$id'
     | '/api/public/mercadopago'
+    | '/api/public/jobs/complete-bookings'
   id:
     | '__root__'
     | '/'
@@ -116,6 +128,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/agendamento/$id'
     | '/api/public/mercadopago'
+    | '/api/public/jobs/complete-bookings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -126,6 +139,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   AgendamentoIdRoute: typeof AgendamentoIdRoute
   ApiPublicMercadopagoRoute: typeof ApiPublicMercadopagoRoute
+  ApiPublicJobsCompleteBookingsRoute: typeof ApiPublicJobsCompleteBookingsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -186,6 +200,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMercadopagoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/complete-bookings': {
+      id: '/api/public/jobs/complete-bookings'
+      path: '/api/public/jobs/complete-bookings'
+      fullPath: '/api/public/jobs/complete-bookings'
+      preLoaderRoute: typeof ApiPublicJobsCompleteBookingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -208,6 +229,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   AgendamentoIdRoute: AgendamentoIdRoute,
   ApiPublicMercadopagoRoute: ApiPublicMercadopagoRoute,
+  ApiPublicJobsCompleteBookingsRoute: ApiPublicJobsCompleteBookingsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

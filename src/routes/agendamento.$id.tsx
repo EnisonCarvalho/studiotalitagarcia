@@ -81,7 +81,7 @@ function Status() {
     </dl>
   );
 
-  if (b.status === "confirmed") {
+  if (b.status === "confirmed" || b.status === "completed") {
     const msg = `Olá, Talita! Meu agendamento está confirmado: ${b.service_name}, ${fmtDateTime(b.starts_at)}. Sinal pago: ${brl(b.deposit_cents)}. Restante: ${brl(b.balance_cents)}. Nome: ${b.customer_name}.`;
     return shell(
       <div className="text-center">

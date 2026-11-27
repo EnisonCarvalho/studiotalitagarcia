@@ -39,6 +39,11 @@ export function localDay(d: Date) {
   return d.toLocaleDateString("en-CA", { timeZone: TIMEZONE });
 }
 
+/** Espelha a conclusão automática do banco: apenas confirmados cujo término já chegou. */
+export function shouldAutoComplete(status: string, endsAt: string, nowMs = Date.now()) {
+  return status === "confirmed" && new Date(endsAt).getTime() <= nowMs;
+}
+
 const ERRORS: Record<string, string> = {
   slot_unavailable: "Esse horário acabou de ser reservado ou não está mais disponível. Escolha outro, por favor.",
   duration_over_limit: "A combinação escolhida passa de 120 minutos. Remova algum adicional para continuar.",

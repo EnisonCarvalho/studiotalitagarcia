@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Loader2, MessageCircle, Plus, Pencil } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { brl, fmtTime, localDay, TIMEZONE } from "@/lib/booking-rules";
+import { brl, fmtTime, localDay, shouldAutoComplete, TIMEZONE } from "@/lib/booking-rules";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -13,8 +13,8 @@ type Booking = Database["public"]["Tables"]["bookings"]["Row"];
 const PAYMENT: Record<string, string> = { approved: "Aprovado", pending: "Pendente", in_process: "Em análise", awaiting: "Aguardando", rejected: "Recusado", cancelled: "Cancelado", expired: "Expirado", manual_unpaid: "Manual · sinal não pago", refunded: "Devolvido", charged_back: "Contestado", approved_conflict: "Aprovado · conflito de horário" };
 
 type View = "dia" | "semana" | "mes" | "historico";
-const STATUS: Record<string, string> = { pending: "Aguardando pagamento", confirmed: "Confirmado", cancelled: "Cancelado", expired: "Expirado" };
-const STATUS_CLS: Record<string, string> = { pending: "bg-blush text-foreground", confirmed: "bg-primary text-primary-foreground", cancelled: "bg-muted text-muted-foreground", expired: "bg-muted text-muted-foreground" };
+const STATUS: Record<string, string> = { pending: "Aguardando pagamento", confirmed: "Confirmado", cancelled: "Cancelado", expired: "Expirado", completed: "Concluído" };
+const STATUS_CLS: Record<string, string> = { pending: "bg-blush text-foreground", confirmed: "bg-primary text-primary-foreground", cancelled: "bg-muted text-muted-foreground", expired: "bg-muted text-muted-foreground", completed: "bg-muted text-muted-foreground" };
 
 function range(view: View, anchor: Date): [Date, Date] {
   const d = new Date(`${localDay(anchor)}T00:00:00-03:00`);
@@ -24,13 +24,25 @@ function range(view: View, anchor: Date): [Date, Date] {
   return [new Date("2020-01-01"), new Date()];
 }
 
-export function AgendaTab() {
+export function AgendaTab({ openBookingId, onBookingOpened }: { openBookingId: string | null; onBookingOpened: () => void }) {
   const qc = useQueryClient();
   const [view, setView] = useState<View>("dia");
   const [anchor, setAnchor] = useState(new Date());
   const [status, setStatus] = useState<string>("ativos");
   const [editor, setEditor] = useState<Booking | "new" | null>(null);
   const [from, to] = range(view, anchor);
+
+  useEffect(() => {
+    if (!openBookingId) return;
+    let active = true;
+    supabase.from("bookings").select("*").eq("id", openBookingId).single().then(({ data, error }) => {
+      if (!active) return;
+      if (error || !data) toast.error("Não foi possível abrir este agendamento.");
+      else setEditor(data);
+      onBookingOpened();
+    });
+    return () => { active = false; };
+  }, [openBookingId, onBookingOpened]);
 
   const q = useQuery({
     queryKey: ["admin-bookings", view, from.toISOString(), status],
@@ -66,7 +78,7 @@ export function AgendaTab() {
           <Button variant="outline" size="sm" key={v} onClick={() => setView(v)} aria-pressed={view === v} className={view === v ? "border-primary font-medium" : ""}>{{ dia: "Dia", semana: "Semana", mes: "Mês", historico: "Histórico" }[v]}</Button>
         ))}
         <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-lg border border-border bg-card px-3 py-1.5 text-sm">
-          <option value="ativos">Confirmados e aguardando</option><option value="confirmed">Confirmados</option><option value="pending">Aguardando pagamento</option><option value="cancelled">Cancelados</option><option value="expired">Expirados</option><option value="todos">Todos</option>
+          <option value="ativos">Confirmados e aguardando</option><option value="confirmed">Confirmados</option><option value="pending">Aguardando pagamento</option><option value="completed">Concluídos</option><option value="cancelled">Cancelados</option><option value="expired">Expirados</option><option value="todos">Todos</option>
         </select>
         <Button size="sm" onClick={() => setEditor("new")}><Plus />Novo agendamento</Button>
         {view !== "historico" && (
@@ -89,7 +101,7 @@ export function AgendaTab() {
             <h3 className="mb-2 font-serif text-xl capitalize">{new Date(`${day}T12:00:00-03:00`).toLocaleDateString("pt-BR", { timeZone: TIMEZONE, weekday: "long", day: "2-digit", month: "long" })}</h3>
             <div className="grid gap-2">
               {list.map((b) => {
-                const st = b.status === "pending" && b.hold_expires_at && new Date(b.hold_expires_at).getTime() < now ? "expired" : b.status;
+                const st = b.status === "pending" && b.hold_expires_at && new Date(b.hold_expires_at).getTime() < now ? "expired" : shouldAutoComplete(b.status, b.ends_at, now) ? "completed" : b.status;
                 const addons = (b.addons as { name: string }[]).map((a) => a.name).join(", ");
                 return (
                   <article key={b.id} className="rounded-xl border border-border bg-card p-4 text-sm">

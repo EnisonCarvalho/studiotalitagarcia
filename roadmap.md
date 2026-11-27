@@ -14,5 +14,5 @@
 - [x] Webhook publicado responde HTTP 401 a assinatura inválida; assinatura existente preservada
 - [ ] Verificar conclusão da publicação solicitada; confirmação das credenciais e cadastro/assinatura no Mercado Pago dependem da proprietária
 - [ ] Pagamento real de baixo valor com Pix e cartão — depende de autorização e ação da proprietária; não cobrar automaticamente
-- [ ] Automatizar status “Concluído” ao fim dos atendimentos confirmados, preservando os demais status
-- [ ] Adicionar notificações em tempo real de novos agendamentos no painel, com não lidas e acesso direto
+- [x] Automatizar status “Concluído” ao fim dos atendimentos confirmados, preservando os demais status
+- [x] Adicionar notificações em tempo real de novos agendamentos no painel, com não lidas e acesso direto

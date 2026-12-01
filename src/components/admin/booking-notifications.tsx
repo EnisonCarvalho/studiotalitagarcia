@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { fmtDateTime } from "@/lib/booking-rules";
 import { addBookingNotification, type BookingNotification } from "@/lib/booking-notifications";
 import { Button } from "@/components/ui/button";
+import { PushToggle } from "@/components/admin/push-toggle";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -83,6 +84,7 @@ export function BookingNotifications({ userId, onOpenBooking }: { userId: string
             ))}
           </div>
         )}
+        <PushToggle userId={userId} />
       </PopoverContent>
     </Popover>
   );

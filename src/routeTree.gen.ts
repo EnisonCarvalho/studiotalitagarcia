@@ -18,6 +18,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AgendamentoIdRouteImport } from './routes/agendamento.$id'
 import { Route as ApiPublicMercadopagoRouteImport } from './routes/api/public/mercadopago'
 import { Route as ApiPublicJobsCompleteBookingsRouteImport } from './routes/api/public/jobs/complete-bookings'
+import { Route as ApiPublicPushNewBookingRouteImport } from './routes/api/public/push/new-booking'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +65,11 @@ const ApiPublicJobsCompleteBookingsRoute =
     path: '/api/public/jobs/complete-bookings',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPushNewBookingRoute = ApiPublicPushNewBookingRouteImport.update({
+  id: '/api/public/push/new-booking',
+  path: '/api/public/push/new-booking',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -74,6 +80,7 @@ export interface FileRoutesByFullPath {
   '/agendamento/$id': typeof AgendamentoIdRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/api/public/jobs/complete-bookings': typeof ApiPublicJobsCompleteBookingsRoute
+  '/api/public/push/new-booking': typeof ApiPublicPushNewBookingRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/agendamento/$id': typeof AgendamentoIdRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/api/public/jobs/complete-bookings': typeof ApiPublicJobsCompleteBookingsRoute
+  '/api/public/push/new-booking': typeof ApiPublicPushNewBookingRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/agendamento/$id': typeof AgendamentoIdRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/api/public/jobs/complete-bookings': typeof ApiPublicJobsCompleteBookingsRoute
+  '/api/public/push/new-booking': typeof ApiPublicPushNewBookingRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -108,6 +117,7 @@ export interface FileRouteTypes {
     | '/agendamento/$id'
     | '/api/public/mercadopago'
     | '/api/public/jobs/complete-bookings'
+    | '/api/public/push/new-booking'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/agendamento/$id'
     | '/api/public/mercadopago'
     | '/api/public/jobs/complete-bookings'
+    | '/api/public/push/new-booking'
   id:
     | '__root__'
     | '/'
@@ -129,6 +140,7 @@ export interface FileRouteTypes {
     | '/agendamento/$id'
     | '/api/public/mercadopago'
     | '/api/public/jobs/complete-bookings'
+    | '/api/public/push/new-booking'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -140,6 +152,7 @@ export interface RootRouteChildren {
   AgendamentoIdRoute: typeof AgendamentoIdRoute
   ApiPublicMercadopagoRoute: typeof ApiPublicMercadopagoRoute
   ApiPublicJobsCompleteBookingsRoute: typeof ApiPublicJobsCompleteBookingsRoute
+  ApiPublicPushNewBookingRoute: typeof ApiPublicPushNewBookingRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -207,6 +220,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsCompleteBookingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/push/new-booking': {
+      id: '/api/public/push/new-booking'
+      path: '/api/public/push/new-booking'
+      fullPath: '/api/public/push/new-booking'
+      preLoaderRoute: typeof ApiPublicPushNewBookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -230,6 +250,7 @@ const rootRouteChildren: RootRouteChildren = {
   AgendamentoIdRoute: AgendamentoIdRoute,
   ApiPublicMercadopagoRoute: ApiPublicMercadopagoRoute,
   ApiPublicJobsCompleteBookingsRoute: ApiPublicJobsCompleteBookingsRoute,
+  ApiPublicPushNewBookingRoute: ApiPublicPushNewBookingRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

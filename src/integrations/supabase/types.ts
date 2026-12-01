@@ -24,6 +24,7 @@ export type Database = {
           range_note: string | null
           sort: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           duration_min: number
@@ -54,6 +55,7 @@ export type Database = {
           id: string
           record_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -82,6 +84,7 @@ export type Database = {
           id: string
           kind: string
         }
+        ComputedFields: never
         Insert: {
           booking_id: string
           created_at?: string
@@ -106,9 +109,25 @@ export type Database = {
           },
         ]
       }
+      booking_push_deliveries: {
+        Row: {
+          booking_id: string
+          sent_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id: string
+          sent_at?: string
+        }
+        Update: {
+          booking_id?: string
+          sent_at?: string
+        }
+        Relationships: []
+      }
       bookings: {
         Row: {
-          addons: Json
+          addons: NonNullable<Json>
           balance_cents: number
           block_end: string
           created_at: string
@@ -133,8 +152,9 @@ export type Database = {
           status: Database["public"]["Enums"]["booking_status"]
           total_cents: number
         }
+        ComputedFields: never
         Insert: {
-          addons?: Json
+          addons?: NonNullable<Json>
           balance_cents: number
           block_end: string
           created_at?: string
@@ -150,7 +170,7 @@ export type Database = {
           mp_payment_id?: string | null
           paid_at?: string | null
           payment_status?: string
-          period?: unknown
+          period?: never
           pix_qr_base64?: string | null
           pix_qr_code?: string | null
           service_id?: string | null
@@ -160,7 +180,7 @@ export type Database = {
           total_cents: number
         }
         Update: {
-          addons?: Json
+          addons?: NonNullable<Json>
           balance_cents?: number
           block_end?: string
           created_at?: string
@@ -176,7 +196,7 @@ export type Database = {
           mp_payment_id?: string | null
           paid_at?: string | null
           payment_status?: string
-          period?: unknown
+          period?: never
           pix_qr_base64?: string | null
           pix_qr_code?: string | null
           service_id?: string | null
@@ -204,6 +224,7 @@ export type Database = {
           open_time: string
           weekday: number
         }
+        ComputedFields: never
         Insert: {
           break_end?: string | null
           break_start?: string | null
@@ -230,6 +251,7 @@ export type Database = {
           reason: string | null
           starts_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           ends_at: string
@@ -254,6 +276,7 @@ export type Database = {
           note: string | null
           open_time: string | null
         }
+        ComputedFields: never
         Insert: {
           close_time?: string | null
           closed?: boolean
@@ -270,6 +293,34 @@ export type Database = {
         }
         Relationships: []
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       services: {
         Row: {
           active: boolean
@@ -283,6 +334,7 @@ export type Database = {
           price_cents: number
           sort: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           allows_addons?: boolean
@@ -317,6 +369,7 @@ export type Database = {
           id: number
           slot_step_min: number
         }
+        ComputedFields: never
         Insert: {
           buffer_min?: number
           deposit_percent?: number
@@ -339,6 +392,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -396,7 +450,10 @@ export type Database = {
           total_cents: number
         }[]
       }
-      complete_finished_bookings: { Args: never; Returns: number }
+      complete_finished_bookings: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       create_booking: {
         Args: {
           _addon_ids: string[]

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Loader2, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { LOGO } from "@/content/site";
@@ -23,6 +23,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
       { name: "robots", content: "noindex" },
     ],
   }),
+  validateSearch: (search: Record<string, unknown>): { booking?: string } =>
+    typeof search["booking"] === "string" ? { booking: search["booking"] } : {},
   component: Admin,
 });
 
@@ -35,6 +37,12 @@ function Admin() {
   const [tab, setTab] = useState<(typeof tabs)[number][0]>("agenda");
   const [openBookingId, setOpenBookingId] = useState<string | null>(null);
   const openBooking = useCallback((id: string) => { setTab("agenda"); setOpenBookingId(id); }, []);
+  const { booking: bookingFromLink } = Route.useSearch();
+  useEffect(() => {
+    if (!bookingFromLink) return;
+    openBooking(bookingFromLink);
+    navigate({ to: "/admin", search: {}, replace: true });
+  }, [bookingFromLink, openBooking, navigate]);
   const clearOpenBooking = useCallback(() => setOpenBookingId(null), []);
   const role = useQuery({
     queryKey: ["is-admin", user.id],

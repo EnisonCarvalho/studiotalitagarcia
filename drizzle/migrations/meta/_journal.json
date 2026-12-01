@@ -64,6 +64,13 @@
       "when": 1795804417372,
       "tag": "0008_restrict_public_settings_hours",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796132313094,
+      "tag": "0009_admin_web_push_new_bookings",
+      "breakpoints": true
     }
   ]
 }

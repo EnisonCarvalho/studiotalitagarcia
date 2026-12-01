@@ -16,3 +16,4 @@
 - Initial owner activation is pinned to an explicitly authorized user UUID and requires verified email ownership; never assign administrative privileges from an email match or user-editable metadata.
 - Password visibility is shared by login and recovery; recovery uses official auth-link processing, revalidates the user before updates, and never sends current_password for a recovery session.
 - Production payment requests use the canonical published webhook URL, stable per-card-token idempotency, and status-only provider error logs so notifications reach production and sensitive provider payloads are not retained.
+- New-booking phone alerts are event-driven: an AFTER INSERT trigger on pending bookings calls `/api/public/push/new-booking` via pg_net; the route re-reads the booking, dedupes via `booking_push_deliveries`, and sends Web Push only to verified admins (`public/push-sw.js` is a messaging-only worker, no caching).

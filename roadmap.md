@@ -16,3 +16,4 @@
 - [ ] Pagamento real de baixo valor com Pix e cartão — depende de autorização e ação da proprietária; não cobrar automaticamente
 - [x] Automatizar status “Concluído” ao fim dos atendimentos confirmados, preservando os demais status
 - [x] Adicionar notificações em tempo real de novos agendamentos no painel, com não lidas e acesso direto
+- [x] Avisos no celular (Web Push/PWA) para novos agendamentos, com permissão, abertura do agendamento e sem duplicidade; envio real depende da publicação

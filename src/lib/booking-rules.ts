@@ -7,6 +7,18 @@ export function depositSplit(totalCents: number, percent: number) {
   return { deposit, balance: totalCents - deposit };
 }
 
+/** Espelha o registro financeiro do agendamento manual, sem criar cobrança. */
+export function manualPayment(totalCents: number, paidDepositCents: number) {
+  if (!Number.isInteger(totalCents) || totalCents <= 0 || !Number.isInteger(paidDepositCents) || paidDepositCents < 0 || paidDepositCents > totalCents) {
+    throw new Error("invalid_deposit");
+  }
+  return {
+    depositCents: paidDepositCents,
+    balanceCents: totalCents - paidDepositCents,
+    paymentStatus: paidDepositCents > 0 ? "manual_paid" as const : "manual_unpaid" as const,
+  };
+}
+
 export function totals(
   service: { price_cents: number; duration_min: number },
   addons: { price_cents: number; duration_min: number }[],
@@ -53,6 +65,7 @@ const ERRORS: Record<string, string> = {
   invalid_name: "Informe seu nome.",
   invalid_phone: "Informe um WhatsApp válido com DDD.",
   invalid_email: "Informe um e-mail válido.",
+  invalid_deposit: "Informe um sinal maior que zero e que não ultrapasse o valor total.",
   block_conflicts_booking: "Já existe agendamento nesse período. Cancele-o antes de bloquear.",
 };
 

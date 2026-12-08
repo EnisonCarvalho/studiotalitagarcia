@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { depositSplit, isValidDuration, shouldAutoComplete, totals } from "@/lib/booking-rules";
+import { depositSplit, isValidDuration, manualPayment, shouldAutoComplete, totals } from "@/lib/booking-rules";
 
 describe("sinal de 50%", () => {
   it("R$ 24,99 → sinal R$ 12,50 e saldo R$ 12,49", () => {
@@ -13,6 +13,22 @@ describe("sinal de 50%", () => {
       const { deposit, balance } = depositSplit(t, 50);
       expect(deposit + balance).toBe(t);
     }
+  });
+});
+
+describe("sinal informado no agendamento manual", () => {
+  it("mantém o valor integral a pagar quando a cliente não pagou o sinal", () => {
+    expect(manualPayment(8999, 0)).toEqual({ depositCents: 0, balanceCents: 8999, paymentStatus: "manual_unpaid" });
+  });
+
+  it("desconta do total o sinal pago informado pela administradora", () => {
+    expect(manualPayment(8999, 2700)).toEqual({ depositCents: 2700, balanceCents: 6299, paymentStatus: "manual_paid" });
+  });
+
+  it("não aceita sinal negativo, fracionado em centavos ou acima do total", () => {
+    expect(() => manualPayment(8999, -1)).toThrow("invalid_deposit");
+    expect(() => manualPayment(8999, 10.5)).toThrow("invalid_deposit");
+    expect(() => manualPayment(8999, 9000)).toThrow("invalid_deposit");
   });
 });
 

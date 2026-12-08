@@ -71,6 +71,13 @@
       "when": 1796132313094,
       "tag": "0009_admin_web_push_new_bookings",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796696212556,
+      "tag": "0010_manual_booking_deposit_payment",
+      "breakpoints": true
     }
   ]
 }

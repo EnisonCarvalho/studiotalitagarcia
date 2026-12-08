@@ -10,7 +10,7 @@ import { BookingEditor } from "./booking-editor";
 import type { Database } from "@/integrations/supabase/types";
 
 type Booking = Database["public"]["Tables"]["bookings"]["Row"];
-const PAYMENT: Record<string, string> = { approved: "Aprovado", pending: "Pendente", in_process: "Em análise", awaiting: "Aguardando", rejected: "Recusado", cancelled: "Cancelado", expired: "Expirado", manual_unpaid: "Manual · sinal não pago", refunded: "Devolvido", charged_back: "Contestado", approved_conflict: "Aprovado · conflito de horário" };
+const PAYMENT: Record<string, string> = { approved: "Aprovado", pending: "Pendente", in_process: "Em análise", awaiting: "Aguardando", rejected: "Recusado", cancelled: "Cancelado", expired: "Expirado", manual_unpaid: "Manual · sinal não pago", manual_paid: "Manual · sinal pago", refunded: "Devolvido", charged_back: "Contestado", approved_conflict: "Aprovado · conflito de horário" };
 
 type View = "dia" | "semana" | "mes" | "historico";
 const STATUS: Record<string, string> = { pending: "Aguardando pagamento", confirmed: "Confirmado", cancelled: "Cancelado", expired: "Expirado", completed: "Concluído" };
@@ -103,6 +103,7 @@ export function AgendaTab({ openBookingId, onBookingOpened }: { openBookingId: s
               {list.map((b) => {
                 const st = b.status === "pending" && b.hold_expires_at && new Date(b.hold_expires_at).getTime() < now ? "expired" : shouldAutoComplete(b.status, b.ends_at, now) ? "completed" : b.status;
                 const addons = (b.addons as { name: string }[]).map((a) => a.name).join(", ");
+                const manualWithoutDeposit = b.payment_status === "manual_unpaid" && b.deposit_cents === 0;
                 return (
                   <article key={b.id} className="rounded-xl border border-border bg-card p-4 text-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -111,7 +112,7 @@ export function AgendaTab({ openBookingId, onBookingOpened }: { openBookingId: s
                     </div>
                     <div className="mt-2 grid gap-1 text-muted-foreground sm:grid-cols-2">
                       <p>{b.customer_name} · <a className="text-primary" href={`https://wa.me/55${b.customer_phone.replace(/^55/, "")}`} target="_blank" rel="noopener noreferrer"><MessageCircle className="inline h-3 w-3" /> {b.customer_phone}</a></p>
-                      <p>{b.duration_min} min · Total {brl(b.total_cents)} · Sinal {brl(b.deposit_cents)} · Restante {brl(b.balance_cents)}</p>
+                      <p>{b.duration_min} min · Total {brl(b.total_cents)} · Sinal {manualWithoutDeposit ? "não pago" : brl(b.deposit_cents)} · Restante {brl(manualWithoutDeposit ? b.total_cents : b.balance_cents)}</p>
                       <p>Pagamento: {PAYMENT[b.payment_status] ?? b.payment_status}{b.mp_payment_id && ` · Mercado Pago #${b.mp_payment_id}`}</p>
                       {b.customer_email && <p>{b.customer_email}</p>}
                     </div>

@@ -410,17 +410,30 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_create_booking: {
-        Args: {
-          _addon_ids: string[]
-          _email: string
-          _name: string
-          _phone: string
-          _service_id: string
-          _starts_at: string
-        }
-        Returns: string
-      }
+      admin_create_booking:
+        | {
+            Args: {
+              _addon_ids: string[]
+              _email: string
+              _name: string
+              _phone: string
+              _service_id: string
+              _starts_at: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _addon_ids: string[]
+              _email: string
+              _name: string
+              _paid_deposit_cents: number
+              _phone: string
+              _service_id: string
+              _starts_at: string
+            }
+            Returns: string
+          }
       admin_reschedule_booking: {
         Args: {
           _email: string

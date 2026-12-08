@@ -17,3 +17,4 @@
 - [x] Automatizar status “Concluído” ao fim dos atendimentos confirmados, preservando os demais status
 - [x] Adicionar notificações em tempo real de novos agendamentos no painel, com não lidas e acesso direto
 - [x] Avisos no celular (Web Push/PWA) para novos agendamentos, com permissão, abertura do agendamento e sem duplicidade; envio real depende da publicação
+- [x] Agendamento manual com opção de sinal pago, desconto do restante ou valor integral sem sinal, sem cobrança automática

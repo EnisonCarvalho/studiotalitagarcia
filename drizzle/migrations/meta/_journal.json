@@ -85,6 +85,20 @@
       "when": 1796822740063,
       "tag": "0011_duration_limit_150_acrylic_services",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796833911333,
+      "tag": "0012_protect_paid_booking_expiration",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796833943142,
+      "tag": "0013_qualify_reschedule_expiration_guard",
+      "breakpoints": true
     }
   ]
 }

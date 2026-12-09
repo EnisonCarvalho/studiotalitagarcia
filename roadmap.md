@@ -18,3 +18,7 @@
 - [x] Adicionar notificações em tempo real de novos agendamentos no painel, com não lidas e acesso direto
 - [x] Avisos no celular (Web Push/PWA) para novos agendamentos, com permissão, abertura do agendamento e sem duplicidade; envio real depende da publicação
 - [x] Agendamento manual com opção de sinal pago, desconto do restante ou valor integral sem sinal, sem cobrança automática
+
+- [x] Corrigir expiração sem afetar pagamentos aprovados ou manuais; verificar e restaurar registros com confirmação real, incluindo 22 e 23 de dezembro
+
+- [x] Priorizar os quatro agendamentos pagos pelo site e cancelar somente os manuais conflitantes, conforme autorização

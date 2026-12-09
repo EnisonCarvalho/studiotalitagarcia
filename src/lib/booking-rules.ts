@@ -1,5 +1,5 @@
 // Regras de valores e duração do agendamento (espelham as funções do banco).
-export const MAX_DURATION_MIN = 120;
+export const MAX_DURATION_MIN = 150;
 export const TIMEZONE = "America/Fortaleza";
 
 export function depositSplit(totalCents: number, percent: number) {
@@ -58,7 +58,7 @@ export function shouldAutoComplete(status: string, endsAt: string, nowMs = Date.
 
 const ERRORS: Record<string, string> = {
   slot_unavailable: "Esse horário acabou de ser reservado ou não está mais disponível. Escolha outro, por favor.",
-  duration_over_limit: "A combinação escolhida passa de 120 minutos. Remova algum adicional para continuar.",
+  duration_over_limit: "A combinação escolhida passa de 150 minutos. Remova algum adicional para continuar.",
   addons_not_allowed: "Esse procedimento não aceita adicionais.",
   addon_unavailable: "Um dos adicionais não está mais disponível.",
   service_unavailable: "Esse procedimento não está disponível no momento.",

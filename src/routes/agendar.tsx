@@ -241,7 +241,7 @@ function Agendar() {
             )}
           </div>
         </div>
-        {t && !t.withinLimit && <p className="px-5 pb-3 text-center text-xs text-destructive">A combinação passa de 120 minutos. Remova algum adicional para continuar.</p>}
+        {t && !t.withinLimit && <p className="px-5 pb-3 text-center text-xs text-destructive">A combinação passa de 150 minutos. Remova algum adicional para continuar.</p>}
       </div>
     </div>
   );

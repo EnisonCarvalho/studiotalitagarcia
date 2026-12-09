@@ -78,6 +78,13 @@
       "when": 1796696212556,
       "tag": "0010_manual_booking_deposit_payment",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796822740063,
+      "tag": "0011_duration_limit_150_acrylic_services",
+      "breakpoints": true
     }
   ]
 }

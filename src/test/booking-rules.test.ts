@@ -50,19 +50,19 @@ describe("conclusão automática no horário de Fortaleza", () => {
   });
 });
 
-describe("limite de 120 minutos", () => {
+describe("limite de 150 minutos", () => {
   it("serviço + adicionais acima de 120 min é bloqueado", () => {
-    expect(totals({ price_cents: 9999, duration_min: 120 }, [{ price_cents: 499, duration_min: 10 }]).withinLimit).toBe(false);
+    expect(totals({ price_cents: 9999, duration_min: 150 }, [{ price_cents: 499, duration_min: 10 }]).withinLimit).toBe(false);
   });
-  it("exatamente 120 min é permitido", () => {
-    expect(totals({ price_cents: 6999, duration_min: 90 }, [{ price_cents: 999, duration_min: 15 }, { price_cents: 499, duration_min: 10 }]).withinLimit).toBe(true);
+  it("exatamente 150 min é permitido", () => {
+    expect(totals({ price_cents: 6999, duration_min: 120 }, [{ price_cents: 999, duration_min: 20 }, { price_cents: 499, duration_min: 10 }]).withinLimit).toBe(true);
   });
   it("adicionais somam ao preço", () => {
     expect(totals({ price_cents: 4999, duration_min: 60 }, [{ price_cents: 999, duration_min: 15 }]).price).toBe(5998);
   });
-  it("durações editáveis só entre 1 e 120", () => {
+  it("durações editáveis só entre 1 e 150", () => {
     expect(isValidDuration(0)).toBe(false);
-    expect(isValidDuration(121)).toBe(false);
-    expect(isValidDuration(120)).toBe(true);
+    expect(isValidDuration(151)).toBe(false);
+    expect(isValidDuration(150)).toBe(true);
   });
 });

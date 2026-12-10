@@ -22,3 +22,4 @@
 - [x] Corrigir expiração sem afetar pagamentos aprovados ou manuais; verificar e restaurar registros com confirmação real, incluindo 22 e 23 de dezembro
 
 - [x] Priorizar os quatro agendamentos pagos pelo site e cancelar somente os manuais conflitantes, conforme autorização
+- [x] Adicionar e verificar camada decorativa independente na página inicial, com movimento reduzido e cliques preservados.

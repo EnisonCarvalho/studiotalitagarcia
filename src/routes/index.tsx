@@ -11,6 +11,7 @@ import {
   type Category, type Photo,
 } from "@/content/site";
 import { Testimonials } from "@/components/testimonials";
+import { HomeDecoration } from "@/components/home-decoration";
 
 const TITLE = "Studio Talita Garcia | Cílios, Sobrancelhas, Unhas e Depilação";
 const DESC = "Studio de beleza com extensão de cílios, design de sobrancelhas, manicure, unhas em gel e acrílico e depilação. Agende pelo WhatsApp.";
@@ -165,6 +166,7 @@ function Index() {
   const wa = whatsappLink(GENERAL_MESSAGE);
   return (
     <div className="min-h-screen pb-20 lg:pb-0">
+      <HomeDecoration />
       <Header />
       <main>
         <section id="inicio" className="scroll-mt-20 px-5 py-16 md:py-24">

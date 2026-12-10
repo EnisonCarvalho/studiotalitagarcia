@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 - Keep studio content in `src/content/site.ts` and testimonial rotation in its focused component so content changes do not duplicate display logic.
+- Keep public-home floating decoration in a presentation-only component with scoped CSS and disabled pointer events, so it cannot affect layout or application flows.
 - Booking rules (150-min limit, deposit split, availability, overlap) are enforced in database functions (`create_booking`, `available_slots`, exclusion constraint on `bookings.period`); `src/lib/booking-rules.ts` only mirrors them for UI — change both together.
 - Payments are confirmed only by querying the Mercado Pago API (webhook `/api/public/mercadopago` or status refresh) and calling `apply_payment_status` (service role only); never trust return URLs.
 - Expiration writes are guarded in the database for confirmed, paid and manual bookings; status refresh also reconciles expired reservations through Mercado Pago so delayed confirmations are recoverable without reopening admin cancellations.

@@ -10,9 +10,10 @@ import { saveAdminBooking } from "@/lib/admin-booking.functions";
 import { brl, fmtTime, friendlyError, localDay, manualPayment, totals } from "@/lib/booking-rules";
 
 type Booking = Database["public"]["Tables"]["bookings"]["Row"];
+type EditableBooking = Pick<Booking, "id" | "customer_name" | "customer_phone" | "customer_email" | "starts_at" | "service_id" | "service_name" | "duration_min" | "total_cents">;
 const input = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
 
-export function BookingEditor({ booking, onClose }: { booking?: Booking; onClose: () => void }) {
+export function BookingEditor({ booking, onClose }: { booking?: EditableBooking; onClose: () => void }) {
   const qc = useQueryClient();
   const save = useServerFn(saveAdminBooking);
   const [name, setName] = useState(booking?.customer_name ?? "");
@@ -46,7 +47,7 @@ export function BookingEditor({ booking, onClose }: { booking?: Booking; onClose
       await save({ data: { name, phone, email, startsAt: new Date(`${day}T${time}:00-03:00`).toISOString(), addonIds,
         paidDepositCents: payment?.depositCents ?? 0,
         ...(booking ? { id: booking.id } : { serviceId }) } });
-      await Promise.all([qc.invalidateQueries({ queryKey: ["admin-bookings"] }), qc.invalidateQueries({ queryKey: ["slots"] }), qc.invalidateQueries({ queryKey: ["admin-audit"] })]);
+      await Promise.all(["admin-bookings", "slots", "admin-audit", "management-data", "finance-audit"].map(key => qc.invalidateQueries({ queryKey: [key] })));
       toast.success(booking ? "Agendamento atualizado." : "Agendamento manual cadastrado. Nenhuma cobrança foi criada.");
       onClose();
     } catch (err) { toast.error(friendlyError(err instanceof Error ? err.message : "")); }

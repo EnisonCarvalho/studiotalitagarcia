@@ -24,7 +24,7 @@ export function useManagementSearch() {
  return {search,update,period:periodRange(search.preset??'month',{from:search.from??'',to:search.to??''})};
 }
 export function useRefreshManagement() {
- const qc=useQueryClient();return ()=>Promise.all(['management-data','admin-bookings','slots','admin-audit'].map(key=>qc.invalidateQueries({queryKey:[key]})));
+ const qc=useQueryClient();return ()=>Promise.all(['management-data','admin-bookings','slots','admin-audit','finance-audit'].map(key=>qc.invalidateQueries({queryKey:[key]})));
 }
 export function ManagementFilters({children}:{children?:ReactNode}) {
  const {search,update}=useManagementSearch();

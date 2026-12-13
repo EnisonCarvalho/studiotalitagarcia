@@ -52,8 +52,8 @@ export function localDay(d: Date) {
 }
 
 /** Espelha a conclusão automática do banco: apenas confirmados cujo término já chegou. */
-export function shouldAutoComplete(status: string, endsAt: string, nowMs = Date.now()) {
-  return status === "confirmed" && new Date(endsAt).getTime() <= nowMs;
+export function shouldAutoComplete(status: string, endsAt: string, nowMs = Date.now(), manualOverride = false) {
+  return !manualOverride && status === "confirmed" && new Date(endsAt).getTime() <= nowMs;
 }
 
 const ERRORS: Record<string, string> = {

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { friendlyError, TIMEZONE } from "@/lib/booking-rules";
+import { friendlyError, TIMEZONE, localDay, fmtTime } from "@/lib/booking-rules";
 
 const inp = "rounded-md border border-input bg-background px-2 py-1.5 text-sm";
 const DAYS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
@@ -34,7 +34,7 @@ function HoursRow({ h }: { h: Hours }) {
       closed: f.closed, open_time: f.open_time, close_time: f.close_time, break_start: f.break_start || null, break_end: f.break_end || null,
     }).eq("weekday", h.weekday);
     setBusy(false);
-    if (error) toast.error("Não foi possível salvar."); else { toast.success(`${DAYS[h.weekday]} salvo.`); qc.invalidateQueries({ queryKey: ["admin-hours"] }); qc.invalidateQueries({ queryKey: ["hours"] }); }
+    if (error) toast.error("Não foi possível salvar."); else { toast.success(`${DAYS[h.weekday]} salvo.`); for (const key of ["admin-hours", "hours", "slots", "admin-audit"]) qc.invalidateQueries({ queryKey: [key] }); }
   }
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3 text-sm">
@@ -59,20 +59,22 @@ export function BlocksTab() {
   const blocks = useQuery({ queryKey: ["admin-blocks"], queryFn: async () => (await supabase.from("calendar_blocks").select("*").gte("ends_at", new Date().toISOString()).order("starts_at")).data ?? [] });
   const ex = useQuery({ queryKey: ["admin-exceptions"], queryFn: async () => (await supabase.from("calendar_exceptions").select("*").gte("day", new Date().toISOString().slice(0, 10)).order("day")).data ?? [] });
   const [b, setB] = useState({ from: "", fromTime: "08:00", to: "", toTime: "21:00", reason: "" });
+  const [editingBlock, setEditingBlock] = useState<string | null>(null);
   const [e, setE] = useState({ day: "", closed: true, open: "08:00", close: "18:00", note: "" });
 
   async function addBlock() {
     if (!b.from || !b.to) { toast.error("Informe as datas."); return; }
     const starts = toTs(b.from, b.fromTime); const ends = toTs(b.to, b.toTime);
     if (ends <= starts) { toast.error("O fim precisa ser depois do início."); return; }
-    const { error } = await supabase.from("calendar_blocks").insert({ starts_at: starts, ends_at: ends, reason: b.reason || null });
-    if (error) toast.error(friendlyError(error.message)); else { toast.success("Período bloqueado."); qc.invalidateQueries({ queryKey: ["admin-blocks"] }); }
+    const fields = { starts_at: starts, ends_at: ends, reason: b.reason || null };
+    const { error } = editingBlock ? await supabase.from("calendar_blocks").update(fields).eq("id", editingBlock) : await supabase.from("calendar_blocks").insert(fields);
+    if (error) toast.error(friendlyError(error.message)); else { toast.success(editingBlock ? "Bloqueio atualizado." : "Período bloqueado."); setEditingBlock(null); for (const key of ["admin-blocks", "slots", "admin-audit"]) qc.invalidateQueries({ queryKey: [key] }); }
   }
   async function addException() {
     if (!e.day) { toast.error("Informe a data."); return; }
     if (!e.closed && e.close <= e.open) { toast.error("O encerramento precisa ser depois da abertura."); return; }
     const { error } = await supabase.from("calendar_exceptions").upsert({ day: e.day, closed: e.closed, open_time: e.closed ? null : e.open, close_time: e.closed ? null : e.close, note: e.note || null });
-    if (error) toast.error("Não foi possível salvar."); else { toast.success("Data especial salva."); qc.invalidateQueries({ queryKey: ["admin-exceptions"] }); }
+    if (error) toast.error("Não foi possível salvar."); else { toast.success("Data especial salva."); for (const key of ["admin-exceptions", "slots", "admin-audit"]) qc.invalidateQueries({ queryKey: [key] }); }
   }
 
   return (
@@ -84,13 +86,14 @@ export function BlocksTab() {
           <label className="flex flex-wrap items-center gap-2">De <input type="date" className={inp} value={b.from} onChange={(x) => setB({ ...b, from: x.target.value, to: b.to || x.target.value })} /><input type="time" className={inp} value={b.fromTime} onChange={(x) => setB({ ...b, fromTime: x.target.value })} /></label>
           <label className="flex flex-wrap items-center gap-2">Até <input type="date" className={inp} value={b.to} onChange={(x) => setB({ ...b, to: x.target.value })} /><input type="time" className={inp} value={b.toTime} onChange={(x) => setB({ ...b, toTime: x.target.value })} /></label>
           <input className={inp} placeholder="Motivo (opcional)" maxLength={120} value={b.reason} onChange={(x) => setB({ ...b, reason: x.target.value })} />
-          <button onClick={addBlock} className="justify-self-start rounded-full bg-primary px-4 py-1.5 text-xs text-primary-foreground">Bloquear</button>
+          <button onClick={addBlock} className="justify-self-start rounded-full bg-primary px-4 py-1.5 text-xs text-primary-foreground">{editingBlock ? "Salvar bloqueio" : "Bloquear"}</button>{editingBlock && <button onClick={() => setEditingBlock(null)} className="justify-self-start text-sm text-primary">Cancelar edição</button>}
         </div>
         <ul className="mt-3 space-y-2 text-sm">
           {(blocks.data ?? []).map((k) => (
-            <li key={k.id} className="flex items-center justify-between rounded-lg bg-card p-3">
+            <li key={k.id} className="flex items-center justify-between gap-3 rounded-lg bg-card p-3">
               <span>{fmt(k.starts_at)} → {fmt(k.ends_at)}{k.reason && ` · ${k.reason}`}</span>
-              <button aria-label="Remover bloqueio" onClick={async () => { await supabase.from("calendar_blocks").delete().eq("id", k.id); qc.invalidateQueries({ queryKey: ["admin-blocks"] }); }}><Trash2 className="h-4 w-4 text-destructive" /></button>
+              <button aria-label="Editar bloqueio" className="shrink-0 text-primary" onClick={() => { setEditingBlock(k.id); setB({ from: localDay(new Date(k.starts_at)), fromTime: fmtTime(k.starts_at), to: localDay(new Date(k.ends_at)), toTime: fmtTime(k.ends_at), reason: k.reason ?? "" }); }}>Editar</button>
+              <button aria-label="Remover bloqueio" onClick={async () => { if (!confirm("Remover este bloqueio?")) return; const { error } = await supabase.from("calendar_blocks").delete().eq("id", k.id); if (error) { toast.error("Não foi possível remover o bloqueio."); return; } for (const key of ["admin-blocks", "slots", "admin-audit"]) qc.invalidateQueries({ queryKey: [key] }); }}><Trash2 className="h-4 w-4 text-destructive" /></button>
             </li>
           ))}
         </ul>
@@ -107,9 +110,10 @@ export function BlocksTab() {
         </div>
         <ul className="mt-3 space-y-2 text-sm">
           {(ex.data ?? []).map((d) => (
-            <li key={d.day} className="flex items-center justify-between rounded-lg bg-card p-3">
+            <li key={d.day} className="flex items-center justify-between gap-3 rounded-lg bg-card p-3">
               <span>{new Date(`${d.day}T12:00:00-03:00`).toLocaleDateString("pt-BR")} · {d.closed ? "Fechado" : `${hhmm(d.open_time)}–${hhmm(d.close_time)}`}{d.note && ` · ${d.note}`}</span>
-              <button aria-label="Remover data" onClick={async () => { await supabase.from("calendar_exceptions").delete().eq("day", d.day); qc.invalidateQueries({ queryKey: ["admin-exceptions"] }); }}><Trash2 className="h-4 w-4 text-destructive" /></button>
+              <button aria-label="Editar data especial" className="shrink-0 text-primary" onClick={() => setE({ day: d.day, closed: d.closed, open: hhmm(d.open_time) || "08:00", close: hhmm(d.close_time) || "18:00", note: d.note ?? "" })}>Editar</button>
+              <button aria-label="Remover data" onClick={async () => { if (!confirm("Remover esta data especial?")) return; const { error } = await supabase.from("calendar_exceptions").delete().eq("day", d.day); if (error) { toast.error("Não foi possível remover a data especial."); return; } for (const key of ["admin-exceptions", "slots", "admin-audit"]) qc.invalidateQueries({ queryKey: [key] }); }}><Trash2 className="h-4 w-4 text-destructive" /></button>
             </li>
           ))}
         </ul>
@@ -122,7 +126,7 @@ export function SettingsTab() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["admin-settings"], queryFn: async () => (await supabase.from("settings").select("*").eq("id", 1).single()).data });
   if (q.isLoading || !q.data) return <Loader2 className="h-5 w-5 animate-spin" />;
-  return <SettingsForm s={q.data} onSaved={() => { qc.invalidateQueries({ queryKey: ["admin-settings"] }); qc.invalidateQueries({ queryKey: ["catalog"] }); }} />;
+  return <SettingsForm s={q.data} onSaved={() => { for (const key of ["admin-settings", "catalog", "slots", "admin-audit"]) qc.invalidateQueries({ queryKey: [key] }); }} />;
 }
 
 function SettingsForm({ s, onSaved }: { s: { deposit_percent: number; buffer_min: number; hold_minutes: number; slot_step_min: number }; onSaved: () => void }) {

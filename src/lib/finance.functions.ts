@@ -42,7 +42,7 @@ export const changeFinancialEntry=createServerFn({method:'POST'}).middleware([re
  return {ok:true};
  });
 export const attendanceAction=createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
- .inputValidator((v)=>z.object({id:z.string().uuid(),action:z.enum(['complete','receive','reopen']),received:z.boolean(),amountCents:z.number().int().positive().max(2147483647).nullable(),receivedOn:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable()}).parse(v))
+ .inputValidator((v)=>z.object({id:z.string().uuid(),action:z.enum(['complete','receive','reopen','cancel','delete','restore']),received:z.boolean(),amountCents:z.number().int().positive().max(2147483647).nullable(),receivedOn:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable()}).parse(v))
  .handler(async({data,context})=>{
  const {checkFinanceAdmin}=await import('./finance-access.server');
  await checkFinanceAdmin(context.supabase,context.userId);
@@ -52,6 +52,8 @@ export const attendanceAction=createServerFn({method:'POST'}).middleware([requir
  if(error) {
   if(error.code==='23P01') throw new Error('Não é possível reabrir: existe outro atendimento neste horário.');
   if(error.message.includes('future_attendance')) throw new Error('Não é possível concluir um atendimento futuro.');
+  if(error.message.includes('slot_unavailable')) throw new Error('Este horário está bloqueado ou reservado para outro atendimento.');
+  if(error.message.includes('booking_deleted')) throw new Error('Recupere o atendimento excluído antes de alterá-lo.');
   throw new Error('Não foi possível atualizar. Confira o status, o valor e a data do recebimento.');
  }
  return {ok:true};

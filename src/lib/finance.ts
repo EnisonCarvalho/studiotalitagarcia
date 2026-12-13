@@ -7,11 +7,14 @@ export type FinancialEntry = {
  id: string; booking_id: string | null; kind: 'revenue' | 'expense' | 'refund'; description: string;
  customer_name: string; service_name: string; amount_cents: number; occurred_on: string; category: string;
  note: string; origin: 'manual' | 'automatic'; deleted_at: string | null; created_at: string; updated_at: string;
+ admin_edited?: boolean;
 };
 export type Attendance = {
  id: string; service_id: string | null; service_name: string; customer_name: string; category: string;
  starts_at: string; ends_at: string; total_cents: number; status: string; origin: string;
  received_cents: number | null; received_on: string | null; revenue_deleted: boolean;
+ customer_phone?: string; customer_email?: string; duration_min?: number;
+ deleted_at?: string | null; admin_status_override?: boolean;
 };
 export type FinanceData = { entries: FinancialEntry[]; bookings: Attendance[] };
 export type Period = { from: string; to: string };
@@ -52,7 +55,7 @@ export function financeReport(entries: FinancialEntry[],period: Period) {
 }
 export type AttendanceFilters = Period & { client: string; service: string; category: string };
 export function attendanceReport(bookings: Attendance[],filters: AttendanceFilters,now=Date.now()) {
- const rows=bookings.filter(b=>b.status==='completed'&&Date.parse(b.starts_at)<=now&&inPeriod(localDay(new Date(b.starts_at)),filters)&&b.customer_name.toLocaleLowerCase('pt-BR').includes(filters.client.toLocaleLowerCase('pt-BR'))&&(!filters.service||b.service_name===filters.service)&&(!filters.category||b.category===filters.category)).sort((a,b)=>b.starts_at.localeCompare(a.starts_at));
+ const rows=bookings.filter(b=>!b.deleted_at&&b.status==='completed'&&Date.parse(b.starts_at)<=now&&inPeriod(localDay(new Date(b.starts_at)),filters)&&b.customer_name.toLocaleLowerCase('pt-BR').includes(filters.client.toLocaleLowerCase('pt-BR'))&&(!filters.service||b.service_name===filters.service)&&(!filters.category||b.category===filters.category)).sort((a,b)=>b.starts_at.localeCompare(a.starts_at));
  const group=(key: 'category'|'service_name')=>{const map=new Map<string,number>();rows.forEach(b=>map.set(b[key],(map.get(b[key])??0)+1));return [...map].map(([name,value])=>({name,value})).sort((a,b)=>b.value-a.value||a.name.localeCompare(b.name));};
  const months=new Map<string,number>();rows.forEach(b=>{const month=localDay(new Date(b.starts_at)).slice(0,7);months.set(month,(months.get(month)??0)+1);});
  return {rows,total:rows.length,categories:group('category'),services:group('service_name'),months:[...months].sort(([a],[b])=>a.localeCompare(b)).map(([name,value])=>({name,value}))};

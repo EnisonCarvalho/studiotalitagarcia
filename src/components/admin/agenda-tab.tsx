@@ -1,8 +1,8 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Loader2, MessageCircle, Plus, Pencil } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { brl, fmtTime, localDay, shouldAutoComplete, TIMEZONE } from "@/lib/booking-rules";
+import { brl, fmtTime, localDay, TIMEZONE } from "@/lib/booking-rules";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -26,7 +26,6 @@ function range(view: View, anchor: Date): [Date, Date] {
 }
 
 export function AgendaTab({ openBookingId, onBookingOpened }: { openBookingId: string | null; onBookingOpened: () => void }) {
-  const qc = useQueryClient();
   const [view, setView] = useState<View>("dia");
   const [anchor, setAnchor] = useState(new Date());
   const [status, setStatus] = useState<string>("ativos");
@@ -49,8 +48,10 @@ export function AgendaTab({ openBookingId, onBookingOpened }: { openBookingId: s
     queryKey: ["admin-bookings", view, from.toISOString(), status],
     queryFn: async () => {
       let req = supabase.from("bookings").select("*").gte("starts_at", from.toISOString()).lt("starts_at", to.toISOString()).order("starts_at", { ascending: view !== "historico" }).limit(500);
+      if (status === "excluidos") req = req.not("deleted_at", "is", null);
+      else req = req.is("deleted_at", null);
       if (status === "ativos") req = req.in("status", ["pending", "confirmed"]);
-      else if (status !== "todos") req = req.eq("status", status as "pending");
+      else if (status !== "todos" && status !== "excluidos") req = req.eq("status", status as "pending");
       const { data, error } = await req;
       if (error) throw error;
       return data;
@@ -62,15 +63,9 @@ export function AgendaTab({ openBookingId, onBookingOpened }: { openBookingId: s
     setAnchor(new Date(anchor.getTime() + dir * step * 864e5));
   }
 
-  async function cancel(id: string) {
-    if (!confirm("Cancelar este agendamento? O horário será liberado.")) return;
-    const { error } = await supabase.from("bookings").update({ status: "cancelled" }).eq("id", id);
-    if (error) toast.error("Não foi possível cancelar."); else { toast.success("Agendamento cancelado."); qc.invalidateQueries({ queryKey: ["admin-bookings"] }); qc.invalidateQueries({ queryKey: ["slots"] }); }
-  }
 
   const byDay = new Map<string, NonNullable<typeof q.data>>();
   for (const b of q.data ?? []) { const k = localDay(new Date(b.starts_at)); byDay.set(k, [...(byDay.get(k) ?? []), b]); }
-  const now = Date.now();
 
   return (
     <section>
@@ -79,7 +74,7 @@ export function AgendaTab({ openBookingId, onBookingOpened }: { openBookingId: s
           <Button variant="outline" size="sm" key={v} onClick={() => setView(v)} aria-pressed={view === v} className={view === v ? "border-primary font-medium" : ""}>{{ dia: "Dia", semana: "Semana", mes: "Mês", historico: "Histórico" }[v]}</Button>
         ))}
         <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-lg border border-border bg-card px-3 py-1.5 text-sm">
-          <option value="ativos">Confirmados e aguardando</option><option value="confirmed">Confirmados</option><option value="pending">Aguardando pagamento</option><option value="completed">Concluídos</option><option value="cancelled">Cancelados</option><option value="expired">Expirados</option><option value="todos">Todos</option>
+          <option value="ativos">Confirmados e aguardando</option><option value="confirmed">Confirmados</option><option value="pending">Aguardando pagamento</option><option value="completed">Concluídos</option><option value="cancelled">Cancelados</option><option value="expired">Expirados</option><option value="todos">Todos</option><option value="excluidos">Excluídos</option>
         </select>
         <Button size="sm" onClick={() => setEditor("new")}><Plus />Novo agendamento</Button>
         {view !== "historico" && (
@@ -102,7 +97,7 @@ export function AgendaTab({ openBookingId, onBookingOpened }: { openBookingId: s
             <h3 className="mb-2 font-serif text-xl capitalize">{new Date(`${day}T12:00:00-03:00`).toLocaleDateString("pt-BR", { timeZone: TIMEZONE, weekday: "long", day: "2-digit", month: "long" })}</h3>
             <div className="grid gap-2">
               {list.map((b) => {
-                const st = b.status === "pending" && b.hold_expires_at && new Date(b.hold_expires_at).getTime() < now ? "expired" : shouldAutoComplete(b.status, b.ends_at, now) ? "completed" : b.status;
+                const st = b.status;
                 const addons = (b.addons as { name: string }[]).map((a) => a.name).join(", ");
                 const manualWithoutDeposit = b.payment_status === "manual_unpaid" && b.deposit_cents === 0;
                 return (
@@ -117,10 +112,10 @@ export function AgendaTab({ openBookingId, onBookingOpened }: { openBookingId: s
                       <p>Pagamento: {PAYMENT[b.payment_status] ?? b.payment_status}{b.mp_payment_id && ` · Mercado Pago #${b.mp_payment_id}`}</p>
                       {b.customer_email && <p>{b.customer_email}</p>}
                     </div>
-                    {(st === "confirmed" || st === "pending") && (
-                      <div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={() => setEditor(b)}><Pencil />Editar / reagendar</Button><Button variant="ghost" size="sm" onClick={() => cancel(b.id)} className="text-destructive">Cancelar agendamento</Button></div>
+                    {!b.deleted_at && (
+                      <div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={() => setEditor(b)}><Pencil />Editar / reagendar</Button></div>
                     )}
-                    {(b.status === "confirmed" || b.status === "completed") && <div className="mt-3"><AttendanceActions booking={b} /></div>}
+                    <div className="mt-3"><AttendanceActions booking={b} /></div>
                   </article>
                 );
               })}
@@ -128,7 +123,7 @@ export function AgendaTab({ openBookingId, onBookingOpened }: { openBookingId: s
           </div>
         ))}
       </div>
-      <Dialog open={editor !== null} onOpenChange={(open) => { if (!open) setEditor(null); }}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>{editor === "new" ? "Novo agendamento manual" : "Editar / reagendar"}</DialogTitle></DialogHeader>{editor && <BookingEditor {...(editor === "new" ? {} : { booking: editor })} onClose={() => setEditor(null)} />}{editor && editor !== "new" && <AttendanceActions booking={editor} />}</DialogContent></Dialog>
+      <Dialog open={editor !== null} onOpenChange={(open) => { if (!open) setEditor(null); }}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>{editor === "new" ? "Novo agendamento manual" : "Editar / reagendar"}</DialogTitle></DialogHeader>{editor && (editor === "new" || !editor.deleted_at) && <BookingEditor {...(editor === "new" ? {} : { booking: editor })} onClose={() => setEditor(null)} />}{editor && editor !== "new" && <AttendanceActions booking={editor} onChanged={() => setEditor(null)} />}</DialogContent></Dialog>
     </section>
   );
 }

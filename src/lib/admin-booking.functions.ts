@@ -10,8 +10,8 @@ export const saveAdminBooking = createServerFn({ method: "POST" })
     paidDepositCents: z.number().int().min(0).max(10_000_000).default(0),
   }).parse(input))
   .handler(async ({ data, context }) => {
-    const { data: admin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    if (roleError || admin !== true) throw new Error("forbidden");
+    const { checkFinanceAdmin } = await import("./finance-access.server");
+    await checkFinanceAdmin(context.supabase, context.userId);
     if (data.id) {
       const { error } = await context.supabase.rpc("admin_reschedule_booking", {
         _id: data.id, _starts_at: data.startsAt, _name: data.name, _phone: data.phone, _email: data.email,

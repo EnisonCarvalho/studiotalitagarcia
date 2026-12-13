@@ -23,7 +23,7 @@ export function ServicesTab() {
   const q = useQuery({ queryKey: ["admin-services"], queryFn: async () => (await supabase.from("services").select("*").order("sort")).data ?? [] });
   const [adding, setAdding] = useState(false);
   if (q.isLoading) return <Loader2 className="h-5 w-5 animate-spin" />;
-  const refresh = () => { qc.invalidateQueries({ queryKey: ["admin-services"] }); qc.invalidateQueries({ queryKey: ["catalog"] }); };
+  const refresh = () => { for (const key of ["admin-services", "catalog", "admin-editor-catalog", "management-data", "slots", "admin-audit"]) qc.invalidateQueries({ queryKey: [key] }); };
   const maxSort = Math.max(0, ...(q.data ?? []).map((s) => s.sort));
   return (
     <section className="space-y-2">
@@ -38,6 +38,14 @@ export function ServicesTab() {
 function ServiceRow({ s, onSaved }: { s: Svc; onSaved: () => void }) {
   const [f, setF] = useState({ ...s, price: s.price_cents ? fromCents(s.price_cents) : "" });
   const [busy, setBusy] = useState(false);
+  async function changeAvailability() {
+    if (!s.id || !confirm(s.active ? "Retirar este serviço do catálogo? Os atendimentos e históricos serão preservados." : "Restaurar este serviço no catálogo?")) return;
+    setBusy(true);
+    const { error } = await supabase.from("services").update({ active: !s.active }).eq("id", s.id);
+    setBusy(false);
+    if (error) toast.error("Não foi possível atualizar o serviço.");
+    else { setF(prev => ({ ...prev, active: !s.active })); toast.success(s.active ? "Serviço retirado do catálogo, sem apagar históricos." : "Serviço restaurado."); onSaved(); }
+  }
   async function save() {
     const price_cents = toCents(f.price); const duration = Number(f.duration_min);
     const err = validate(f.name, price_cents, duration) ?? (!f.category.trim() ? "Informe a categoria." : null);
@@ -56,7 +64,7 @@ function ServiceRow({ s, onSaved }: { s: Svc; onSaved: () => void }) {
       <label className="flex items-center gap-1 text-xs"><input aria-label="Duração em minutos" className={inp} type="number" min={1} max={MAX_DURATION_MIN} value={f.duration_min} onChange={(e) => setF({ ...f, duration_min: Number(e.target.value) })} />min</label>
       <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={f.allows_addons} onChange={(e) => setF({ ...f, allows_addons: e.target.checked })} />Adicionais</label>
       <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} />Ativo</label>
-      <button onClick={save} disabled={busy} className="rounded-full bg-primary px-4 py-1.5 text-xs text-primary-foreground disabled:opacity-50">{busy ? "…" : "Salvar"}</button>
+      <div className="flex flex-wrap gap-2"><button onClick={save} disabled={busy} className="rounded-full bg-primary px-4 py-1.5 text-xs text-primary-foreground disabled:opacity-50">{busy ? "…" : "Salvar"}</button>{s.id && <button disabled={busy} onClick={changeAvailability} className="text-xs text-primary">{s.active ? "Retirar do catálogo" : "Restaurar serviço"}</button>}</div>
     </div>
   );
 }
@@ -68,7 +76,7 @@ export function AddonsTab() {
   const q = useQuery({ queryKey: ["admin-addons"], queryFn: async () => (await supabase.from("addons").select("*").order("sort")).data ?? [] });
   const [adding, setAdding] = useState(false);
   if (q.isLoading) return <Loader2 className="h-5 w-5 animate-spin" />;
-  const refresh = () => { qc.invalidateQueries({ queryKey: ["admin-addons"] }); qc.invalidateQueries({ queryKey: ["catalog"] }); };
+  const refresh = () => { for (const key of ["admin-addons", "catalog", "admin-editor-catalog", "slots", "admin-audit"]) qc.invalidateQueries({ queryKey: [key] }); };
   return (
     <section className="space-y-2">
       <p className="text-sm text-muted-foreground">Adicionais aparecem só nos serviços marcados com "Adicionais". Para itens com faixa de valor, defina aqui o preço e a duração que a cliente verá.</p>
@@ -82,6 +90,14 @@ export function AddonsTab() {
 function AddonRow({ a, onSaved }: { a: Addon; onSaved: () => void }) {
   const [f, setF] = useState({ ...a, price: a.price_cents ? fromCents(a.price_cents) : "" });
   const [busy, setBusy] = useState(false);
+  async function changeAvailability() {
+    if (!a.id || !confirm(a.active ? "Retirar este adicional do catálogo? Os históricos serão preservados." : "Restaurar este adicional no catálogo?")) return;
+    setBusy(true);
+    const { error } = await supabase.from("addons").update({ active: !a.active }).eq("id", a.id);
+    setBusy(false);
+    if (error) toast.error("Não foi possível atualizar o adicional.");
+    else { setF(prev => ({ ...prev, active: !a.active })); toast.success(a.active ? "Adicional retirado do catálogo." : "Adicional restaurado."); onSaved(); }
+  }
   async function save() {
     const price_cents = toCents(f.price); const duration = Number(f.duration_min);
     const err = validate(f.name, price_cents, duration);
@@ -99,7 +115,7 @@ function AddonRow({ a, onSaved }: { a: Addon; onSaved: () => void }) {
         <label className="flex items-center gap-1 text-xs">+R$<input aria-label="Preço" className={inp} inputMode="decimal" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></label>
         <label className="flex items-center gap-1 text-xs">+<input aria-label="Duração adicional" className={inp} type="number" min={1} max={MAX_DURATION_MIN} value={f.duration_min} onChange={(e) => setF({ ...f, duration_min: Number(e.target.value) })} />min</label>
         <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} />Ativo</label>
-        <button onClick={save} disabled={busy} className="rounded-full bg-primary px-4 py-1.5 text-xs text-primary-foreground disabled:opacity-50">{busy ? "…" : "Salvar"}</button>
+        <div className="flex flex-wrap gap-2"><button onClick={save} disabled={busy} className="rounded-full bg-primary px-4 py-1.5 text-xs text-primary-foreground disabled:opacity-50">{busy ? "…" : "Salvar"}</button>{a.id && <button disabled={busy} onClick={changeAvailability} className="text-xs text-primary">{a.active ? "Retirar do catálogo" : "Restaurar adicional"}</button>}</div>
       </div>
       {a.range_note && <p className="mt-2 text-xs text-muted-foreground">{a.range_note}</p>}
     </div>

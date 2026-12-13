@@ -161,12 +161,14 @@ export type Database = {
       bookings: {
         Row: {
           addons: NonNullable<Json>
+          admin_status_override: boolean
           balance_cents: number
           block_end: string
           created_at: string
           customer_email: string
           customer_name: string
           customer_phone: string
+          deleted_at: string | null
           deposit_cents: number
           duration_min: number
           ends_at: string
@@ -188,12 +190,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           addons?: NonNullable<Json>
+          admin_status_override?: boolean
           balance_cents: number
           block_end: string
           created_at?: string
           customer_email: string
           customer_name: string
           customer_phone: string
+          deleted_at?: string | null
           deposit_cents: number
           duration_min: number
           ends_at: string
@@ -214,12 +218,14 @@ export type Database = {
         }
         Update: {
           addons?: NonNullable<Json>
+          admin_status_override?: boolean
           balance_cents?: number
           block_end?: string
           created_at?: string
           customer_email?: string
           customer_name?: string
           customer_phone?: string
+          deleted_at?: string | null
           deposit_cents?: number
           duration_min?: number
           ends_at?: string
@@ -328,6 +334,7 @@ export type Database = {
       }
       finance_entries: {
         Row: {
+          admin_edited: boolean
           amount_cents: number
           booking_id: string | null
           category: string
@@ -345,6 +352,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          admin_edited?: boolean
           amount_cents: number
           booking_id?: string | null
           category?: string
@@ -361,6 +369,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          admin_edited?: boolean
           amount_cents?: number
           booking_id?: string | null
           category?: string

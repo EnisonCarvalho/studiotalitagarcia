@@ -22,3 +22,6 @@
 - Financial management uses separate full-receipt confirmations and soft-deleted ledger entries; never infer full settlement from deposits or automatic completion, and never mutate booking financial snapshots.
 - Enable finance operations only after explicit owner approval and successful additive migration; keep existing booking and payment records unchanged during activation.
 - Finance and attendance reports and exports share `src/lib/finance.ts` calculations with integer cents and Fortaleza date boundaries; page data is fetched in bounded batches without polling.
+- Administrative booking deletion is recoverable via `deleted_at` and the existing cancelled status; manual status overrides must survive automation without changing payment snapshots.
+- Automatically linked finance entries honor `admin_edited` and soft deletion; synchronization may update only untouched active automatic entries to preserve manual corrections.
+- Administrative mutations invalidate management, booking, availability and audit query prefixes together so indicators and exports share fresh data.

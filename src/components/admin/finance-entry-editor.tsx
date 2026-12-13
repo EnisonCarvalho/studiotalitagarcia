@@ -24,6 +24,7 @@ export function FinanceEntryEditor({entry,kind,bookings,ready,onClose}:{entry?:F
  <label className="grid gap-1 text-sm">Observação (opcional)<textarea className={fieldClass} maxLength={2000} value={note} onChange={e=>setNote(e.target.value)}/></label>
  {kind==='revenue'&&<label className="flex items-center gap-2 text-sm"><input required type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>Confirmo o recebimento integral nesta data, incluindo o sinal.</label>}
  {kind==='refund'&&<p className="text-sm text-muted-foreground">Registro gerencial de saída. Não solicita devolução no Mercado Pago.</p>}
+ {entry?.origin==='automatic'&&<p className="text-sm text-muted-foreground">Sua correção manual terá prioridade: novas confirmações de recebimento não sobrescreverão este lançamento.</p>}
  <p className="text-xs text-muted-foreground">Não altera valores ou dados do agendamento original.</p></fieldset>
  <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Voltar</Button><Button type="submit" disabled={!ready||mutation.isPending||(kind==='revenue'&&!confirmed)}>Salvar lançamento</Button></div></form>;
 }

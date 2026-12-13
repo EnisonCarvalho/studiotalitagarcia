@@ -28,3 +28,5 @@
 - [x] Aplicar estrutura aditiva aprovada e ativar os módulos; 81 agendamentos preservados integralmente, confirmado por comparação antes/depois. Backup recente não confirmado.
 - [x] Conferir ativação, cálculos e bloqueio de acesso público dos módulos: 32 testes passaram; tabelas e ações rejeitam visitantes; painel protegido e seleção pública verificados no computador/celular; build OK.
 - [ ] Validar gravações de conclusão/recebimento, deduplicação concorrente e recuperação com sessão administrativa real — sessão indisponível; não criar contas nem alterar agendamentos reais para testes.
+- [x] Completar operações administrativas e prioridade manual com exclusão recuperável: edição de concluídos e dados das clientes na estrutura atual; cancelamento, conclusão, reabertura, exclusão e recuperação auditados. Migração aditiva e testes transacionais isolados passaram, sem mudar os 81 agendamentos existentes.
+- [x] Atualizar indicadores, relatórios, catálogo, disponibilidade e auditorias após operações administrativas; proteger correções manuais no financeiro. 39 testes passaram e telas verificadas no computador/celular com dados simulados e gravações bloqueadas.

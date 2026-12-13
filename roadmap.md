@@ -23,3 +23,7 @@
 
 - [x] Priorizar os quatro agendamentos pagos pelo site e cancelar somente os manuais conflitantes, conforme autorização
 - [x] Adicionar e verificar camada decorativa independente na página inicial, com movimento reduzido e cliques preservados.
+
+- [x] Financeiro e Atendimentos: preparar cálculos, filtros, formulários, histórico e exportações; 31 testes direcionados passaram, interfaces verificadas em desktop/celular com acesso simulado, PDF/Excel gerados com dados fictícios isolados.
+- [ ] Aplicar estrutura aditiva e operações administrativas seguras — aguarda aprovação explícita das mudanças; backup recente não confirmado.
+- [ ] Validar conclusão/recebimento, deduplicação concorrente, exclusão recuperável e permissões reais — aguarda aprovação e aplicação da estrutura aditiva. Interfaces e cálculos isolados já verificados.

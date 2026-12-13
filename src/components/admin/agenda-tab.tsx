@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { BookingEditor } from "./booking-editor";
 import type { Database } from "@/integrations/supabase/types";
+import { AttendanceActions } from "./attendance-actions";
 
 type Booking = Database["public"]["Tables"]["bookings"]["Row"];
 const PAYMENT: Record<string, string> = { approved: "Aprovado", pending: "Pendente", in_process: "Em análise", awaiting: "Aguardando", rejected: "Recusado", cancelled: "Cancelado", expired: "Expirado", manual_unpaid: "Manual · sinal não pago", manual_paid: "Manual · sinal pago", refunded: "Devolvido", charged_back: "Contestado", approved_conflict: "Aprovado · conflito de horário" };
@@ -119,6 +120,7 @@ export function AgendaTab({ openBookingId, onBookingOpened }: { openBookingId: s
                     {(st === "confirmed" || st === "pending") && (
                       <div className="mt-3 flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={() => setEditor(b)}><Pencil />Editar / reagendar</Button><Button variant="ghost" size="sm" onClick={() => cancel(b.id)} className="text-destructive">Cancelar agendamento</Button></div>
                     )}
+                    {(b.status === "confirmed" || b.status === "completed") && <div className="mt-3"><AttendanceActions booking={b} /></div>}
                   </article>
                 );
               })}
@@ -126,7 +128,7 @@ export function AgendaTab({ openBookingId, onBookingOpened }: { openBookingId: s
           </div>
         ))}
       </div>
-      <Dialog open={editor !== null} onOpenChange={(open) => { if (!open) setEditor(null); }}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>{editor === "new" ? "Novo agendamento manual" : "Editar / reagendar"}</DialogTitle></DialogHeader>{editor && <BookingEditor {...(editor === "new" ? {} : { booking: editor })} onClose={() => setEditor(null)} />}</DialogContent></Dialog>
+      <Dialog open={editor !== null} onOpenChange={(open) => { if (!open) setEditor(null); }}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>{editor === "new" ? "Novo agendamento manual" : "Editar / reagendar"}</DialogTitle></DialogHeader>{editor && <BookingEditor {...(editor === "new" ? {} : { booking: editor })} onClose={() => setEditor(null)} />}{editor && editor !== "new" && <AttendanceActions booking={editor} />}</DialogContent></Dialog>
     </section>
   );
 }

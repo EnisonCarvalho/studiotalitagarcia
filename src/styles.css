@@ -280,3 +280,8 @@
 @media (prefers-reduced-motion: reduce) {
   .home-decoration__motif, .home-decoration__line { animation: none; opacity: 0; }
 }
+
+/* Financial indicator colors, scoped to the new management modules. */
+.finance-revenue { color: #26734b; }
+.finance-expense { color: #b43e43; }
+.finance-profit { color: #2869a6; }

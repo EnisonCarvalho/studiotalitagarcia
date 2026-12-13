@@ -20,5 +20,5 @@
 - Production payment requests use the canonical published webhook URL, stable per-card-token idempotency, and status-only provider error logs so notifications reach production and sensitive provider payloads are not retained.
 - New-booking phone alerts are event-driven: an AFTER INSERT trigger on pending bookings calls `/api/public/push/new-booking` via pg_net; the route re-reads the booking, dedupes via `booking_push_deliveries`, and sends Web Push only to verified admins (`public/push-sw.js` is a messaging-only worker, no caching).
 - Financial management uses separate full-receipt confirmations and soft-deleted ledger entries; never infer full settlement from deposits or automatic completion, and never mutate booking financial snapshots.
-- The additive finance SQL is staged in `.lovable/finance-additive.sql`; keep `FINANCE_SCHEMA_READY` false until explicit owner approval and successful migration, so preparation cannot write live data.
+- Enable finance operations only after explicit owner approval and successful additive migration; keep existing booking and payment records unchanged during activation.
 - Finance and attendance reports and exports share `src/lib/finance.ts` calculations with integer cents and Fortaleza date boundaries; page data is fetched in bounded batches without polling.

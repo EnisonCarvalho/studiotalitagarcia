@@ -1,7 +1,7 @@
 import { localDay } from './booking-rules';
 
 // Enable only after explicit approval and successful additive migration.
-export const FINANCE_SCHEMA_READY = false;
+export const FINANCE_SCHEMA_READY = true;
 
 export type FinancialEntry = {
  id: string; booking_id: string | null; kind: 'revenue' | 'expense' | 'refund'; description: string;

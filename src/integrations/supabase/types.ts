@@ -125,6 +125,39 @@ export type Database = {
         }
         Relationships: []
       }
+      booking_receipts: {
+        Row: {
+          amount_cents: number
+          booking_id: string
+          confirmed_at: string
+          confirmed_by: string
+          received_on: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          booking_id: string
+          confirmed_at?: string
+          confirmed_by: string
+          received_on: string
+        }
+        Update: {
+          amount_cents?: number
+          booking_id?: string
+          confirmed_at?: string
+          confirmed_by?: string
+          received_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_receipts_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bookings: {
         Row: {
           addons: NonNullable<Json>
@@ -293,6 +326,66 @@ export type Database = {
         }
         Relationships: []
       }
+      finance_entries: {
+        Row: {
+          amount_cents: number
+          booking_id: string | null
+          category: string
+          created_at: string
+          customer_name: string
+          deleted_at: string | null
+          description: string
+          id: string
+          kind: string
+          note: string
+          occurred_on: string
+          origin: string
+          service_name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          booking_id?: string | null
+          category?: string
+          created_at?: string
+          customer_name?: string
+          deleted_at?: string | null
+          description: string
+          id?: string
+          kind: string
+          note?: string
+          occurred_on: string
+          origin?: string
+          service_name?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          booking_id?: string | null
+          category?: string
+          created_at?: string
+          customer_name?: string
+          deleted_at?: string | null
+          description?: string
+          id?: string
+          kind?: string
+          note?: string
+          occurred_on?: string
+          origin?: string
+          service_name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_entries_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       push_subscriptions: {
         Row: {
           auth: string
@@ -410,6 +503,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_attendance_action: {
+        Args: {
+          _action: string
+          _amount_cents?: number
+          _id: string
+          _received?: boolean
+          _received_on?: string
+        }
+        Returns: undefined
+      }
       admin_create_booking:
         | {
             Args: {
@@ -478,6 +581,8 @@ export type Database = {
         }
         Returns: string
       }
+      finance_is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      finance_page: { Args: { _offset?: number }; Returns: Json }
       get_booking_public: {
         Args: { _id: string }
         Returns: {
@@ -504,6 +609,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      sync_booking_revenue: {
+        Args: { _correct?: boolean; _id: string }
+        Returns: undefined
       }
     }
     Enums: {

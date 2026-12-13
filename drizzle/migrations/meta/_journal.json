@@ -99,6 +99,13 @@
       "when": 1796833943142,
       "tag": "0013_qualify_reschedule_expiration_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797122804998,
+      "tag": "0014_add_finance_attendance_modules",
+      "breakpoints": true
     }
   ]
 }

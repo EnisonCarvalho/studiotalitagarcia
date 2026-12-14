@@ -25,3 +25,4 @@
 - Administrative booking deletion is recoverable via `deleted_at` and the existing cancelled status; manual status overrides must survive automation without changing payment snapshots.
 - Automatically linked finance entries honor `admin_edited` and soft deletion; synchronization may update only untouched active automatic entries to preserve manual corrections.
 - Administrative mutations invalidate management, booking, availability and audit query prefixes together so indicators and exports share fresh data.
+- Clients use the read-only, security-invoker `admin_clients` aggregate; active revenues replace paid deposits, deleted revenues suppress fallback, refunds subtract once, and phone/email identity plus the management-data query prefix avoid duplicates and stale summaries.

@@ -1,0 +1,12 @@
+export type ClientSummary = {
+  id: string;
+  name: string;
+  attendance_count: number;
+  paid_cents: number;
+  last_attendance: string | null;
+  services: { name: string; quantity: number }[];
+};
+export type ClientsPage = { rows: ClientSummary[]; total: number };
+export function clientOptions(sort = 'last', page = 1) {
+  return { sort: ['count', 'paid', 'last'].includes(sort) ? sort : 'last', offset: (Math.max(1, Math.floor(Number.isFinite(page) ? page : 1)) - 1) * 50 };
+}

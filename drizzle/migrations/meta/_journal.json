@@ -113,6 +113,34 @@
       "when": 1797123457983,
       "tag": "0015_admin_manual_control_and_recoverable_bookings",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797265119165,
+      "tag": "0016_admin_clients_readonly_summary",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797265256096,
+      "tag": "0017_include_unambiguous_manual_client_receipts",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797265417183,
+      "tag": "0018_count_proven_client_deposits_without_duplication",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797265457312,
+      "tag": "0019_preserve_client_payment_history_visibility",
+      "breakpoints": true
     }
   ]
 }

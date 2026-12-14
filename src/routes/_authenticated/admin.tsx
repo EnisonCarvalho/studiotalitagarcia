@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { hasVerifiedAdmin } from "@/lib/admin-booking-schema";
 import { FinanceTab } from "@/components/admin/finance-tab";
 import { AttendanceTab } from "@/components/admin/attendance-tab";
+import { ClientsTab } from "@/components/admin/clients-tab";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -25,9 +26,9 @@ export const Route = createFileRoute("/_authenticated/admin")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  validateSearch: (search: Record<string, unknown>): { booking?: string; section?: string; panel?: string; preset?: string; from?: string; to?: string; client?: string; service?: string; category?: string } => {
+  validateSearch: (search: Record<string, unknown>): { booking?: string; section?: string; panel?: string; preset?: string; from?: string; to?: string; client?: string; service?: string; category?: string; clientQuery?: string; clientSort?: string; clientPage?: string; clientId?: string } => {
     const result: Record<string, string> = {};
-    for (const key of ["booking", "section", "panel", "preset", "from", "to", "client", "service", "category"]) {
+    for (const key of ["booking", "section", "panel", "preset", "from", "to", "client", "service", "category", "clientQuery", "clientSort", "clientPage", "clientId"]) {
       if (typeof search[key] === "string") result[key] = search[key];
     }
     return result;
@@ -35,7 +36,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: Admin,
 });
 
-const tabs = [["agenda", "Agenda"], ["servicos", "Serviços"], ["adicionais", "Adicionais"], ["horarios", "Horários"], ["bloqueios", "Folgas e bloqueios"], ["ajustes", "Ajustes"], ["financeiro", "Financeiro"], ["atendimentos", "Atendimentos"]] as const;
+const tabs = [["agenda", "Agenda"], ["servicos", "Serviços"], ["adicionais", "Adicionais"], ["horarios", "Horários"], ["bloqueios", "Folgas e bloqueios"], ["ajustes", "Ajustes"], ["financeiro", "Financeiro"], ["atendimentos", "Atendimentos"], ["clientes", "Clientes"]] as const;
 
 function Admin() {
   const { user } = Route.useRouteContext();
@@ -43,9 +44,9 @@ function Admin() {
   const qc = useQueryClient();
   const [legacyTab, setLegacyTab] = useState<(typeof tabs)[number][0]>("agenda");
   const search = Route.useSearch();
-  const tab = search.section === "financeiro" || search.section === "atendimentos" ? search.section : legacyTab;
+  const tab = search.section === "financeiro" || search.section === "atendimentos" || search.section === "clientes" ? search.section : legacyTab;
   const setTab = useCallback((value: (typeof tabs)[number][0]) => {
-    if (value === "financeiro" || value === "atendimentos") navigate({ to: "/admin", search: { section: value } });
+    if (value === "financeiro" || value === "atendimentos" || value === "clientes") navigate({ to: "/admin", search: { section: value } });
     else { setLegacyTab(value); navigate({ to: "/admin", search: {} }); }
   }, [navigate]);
   const [openBookingId, setOpenBookingId] = useState<string | null>(null);
@@ -106,6 +107,7 @@ function Admin() {
           {tab === "ajustes" && <SettingsTab />}
            {tab === "financeiro" && <FinanceTab />}
            {tab === "atendimentos" && <AttendanceTab />}
+           {tab === "clientes" && <ClientsTab />}
         </main>
       )}
     </div>

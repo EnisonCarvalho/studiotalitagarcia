@@ -522,6 +522,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_clients: {
+        Args: { _offset?: number; _query?: string; _sort?: string }
+        Returns: Json
+      }
       admin_create_booking:
         | {
             Args: {

@@ -35,3 +35,4 @@
 - [x] Recuperar Amanda 17/12 com confirmação real e conferir todos os status e pagamentos históricos.
 - [x] Atualizar módulos por eventos e validar regressões sem cobranças, com dados temporários revertidos.
 - [x] Identificar clientes por UUID permanente, com seleção/criação/correção no formulário manual e testes direcionados; 87 agendamentos preservados e vinculados.
+- [ ] Temas Festivos em Ajustes: persistir Original/Natalino, reutilizar decoração e validar alternância e responsividade sem alterar registros.

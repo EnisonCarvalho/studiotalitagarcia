@@ -183,6 +183,13 @@
       "when": 1797641072582,
       "tag": "0025_restrict_client_registry_privileges",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797642372370,
+      "tag": "0026_add_public_festive_theme",
+      "breakpoints": true
     }
   ]
 }

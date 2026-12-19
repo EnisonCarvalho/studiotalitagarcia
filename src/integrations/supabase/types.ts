@@ -511,6 +511,7 @@ export type Database = {
         Row: {
           buffer_min: number
           deposit_percent: number
+          festive_theme: string
           hold_minutes: number
           id: number
           slot_step_min: number
@@ -519,6 +520,7 @@ export type Database = {
         Insert: {
           buffer_min?: number
           deposit_percent?: number
+          festive_theme?: string
           hold_minutes?: number
           id?: number
           slot_step_min?: number
@@ -526,6 +528,7 @@ export type Database = {
         Update: {
           buffer_min?: number
           deposit_percent?: number
+          festive_theme?: string
           hold_minutes?: number
           id?: number
           slot_step_min?: number

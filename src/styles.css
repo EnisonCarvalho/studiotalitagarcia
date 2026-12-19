@@ -282,6 +282,37 @@
 }
 
 /* Financial indicator colors, scoped to the new management modules. */
+.home-decoration--christmas {
+  --decoration-snow: oklch(0.88 0.015 75);
+  --decoration-champagne: oklch(0.79 0.07 78);
+}
+.home-decoration--christmas .home-decoration__motif--snow {
+  color: var(--decoration-snow);
+  filter: drop-shadow(0 0 1px var(--decoration-gold));
+  width: 28px;
+  height: 28px;
+  --float-opacity: 0.62;
+}
+.home-decoration--christmas .home-decoration__motif--star { color: var(--decoration-champagne); width: 24px; height: 24px; }
+.home-decoration--christmas .home-decoration__motif--bow { color: var(--decoration-rose); width: 32px; height: 32px; }
+.home-decoration--christmas .home-decoration__motif--ornament { color: var(--decoration-pink); width: 30px; height: 30px; }
+.home-decoration__lights { position: absolute; top: 76px; left: 0; width: 100%; height: 38px; stroke: var(--decoration-gold); stroke-width: 0.7; }
+.home-decoration__lights > path { opacity: 0.3; }
+.home-decoration__lights ellipse { fill: var(--decoration-champagne); stroke: none; animation: home-decoration-lights 5s ease-in-out infinite alternate; }
+@keyframes home-decoration-lights {
+  from { opacity: 0.32; }
+  to { opacity: 0.65; filter: drop-shadow(0 0 3px var(--decoration-light)); }
+}
+@media (max-width: 640px) {
+  .home-decoration--christmas .home-decoration__motif--snow { width: 22px; height: 22px; --float-opacity: 0.48; }
+  .home-decoration--christmas .home-decoration__motif--bow,
+  .home-decoration--christmas .home-decoration__motif--ornament { width: 26px; height: 26px; }
+  .home-decoration__lights { height: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-decoration__lights ellipse { animation: none; opacity: 0.35; }
+}
+
 .finance-revenue { color: #26734b; }
 .finance-expense { color: #b43e43; }
 .finance-profit { color: #2869a6; }

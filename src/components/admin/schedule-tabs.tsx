@@ -4,6 +4,7 @@ import { Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { friendlyError, TIMEZONE, localDay, fmtTime } from "@/lib/booking-rules";
+import { FESTIVE_THEMES, festiveTheme, useFestiveTheme, themeQueryKey, type FestiveTheme } from "@/lib/festive-theme";
 
 const inp = "rounded-md border border-input bg-background px-2 py-1.5 text-sm";
 const DAYS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
@@ -126,11 +127,38 @@ export function SettingsTab() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["admin-settings"], queryFn: async () => (await supabase.from("settings").select("*").eq("id", 1).single()).data });
   if (q.isLoading || !q.data) return <Loader2 className="h-5 w-5 animate-spin" />;
-  return <SettingsForm s={q.data} onSaved={() => { for (const key of ["admin-settings", "catalog", "slots", "admin-audit"]) qc.invalidateQueries({ queryKey: [key] }); }} />;
+  return <div className="space-y-5"><SettingsForm s={q.data} onSaved={() => { for (const key of ["admin-settings", "catalog", "slots", "admin-audit"]) qc.invalidateQueries({ queryKey: [key] }); }} /><FestiveThemesForm /></div>;
+}
+
+export function FestiveThemesForm() {
+  const qc = useQueryClient();
+  const q = useFestiveTheme();
+  const [busy, setBusy] = useState(false);
+  async function save(theme: FestiveTheme) {
+    setBusy(true);
+    const { data, error } = await supabase.from("settings").update({ festive_theme: theme }).eq("id", 1).select("festive_theme").single();
+    setBusy(false);
+    if (error || !data) { toast.error("Não foi possível salvar o tema."); return; }
+    qc.setQueryData(themeQueryKey, festiveTheme(data.festive_theme));
+    void qc.invalidateQueries({ queryKey: ["admin-settings"] });
+    void qc.invalidateQueries({ queryKey: ["admin-audit"] });
+    toast.success("Tema festivo atualizado.");
+  }
+  return <section className="max-w-md space-y-3 rounded-xl border border-border bg-card p-5" aria-labelledby="festive-themes-title">
+    <h2 id="festive-themes-title" className="text-2xl">Temas Festivos</h2>
+    <p className="text-sm text-muted-foreground">Altera somente a decoração da página inicial. A escolha aparece no site sem republicar.</p>
+    <label className="grid gap-2 text-sm">Tema da página inicial
+      <select className={inp} value={q.data ?? "original"} disabled={busy || q.isPending || q.isError} onChange={e => void save(festiveTheme(e.target.value))}>
+        {FESTIVE_THEMES.map(theme => <option key={theme.id} value={theme.id}>{theme.label}</option>)}
+      </select>
+    </label>
+    {busy && <p role="status" className="text-sm text-muted-foreground">Salvando tema…</p>}
+    {q.isError && <p role="alert" className="text-sm text-destructive">Não foi possível carregar o tema. <button onClick={() => void q.refetch()} className="underline">Tentar novamente</button></p>}
+  </section>;
 }
 
 function SettingsForm({ s, onSaved }: { s: { deposit_percent: number; buffer_min: number; hold_minutes: number; slot_step_min: number }; onSaved: () => void }) {
-  const [f, setF] = useState(s);
+  const [f, setF] = useState({ deposit_percent: s.deposit_percent, buffer_min: s.buffer_min, hold_minutes: s.hold_minutes, slot_step_min: s.slot_step_min });
   const fields: [keyof typeof f, string, number, number][] = [
     ["deposit_percent", "Sinal (% do total)", 1, 100], ["buffer_min", "Intervalo entre atendimentos (min)", 0, 120],
     ["hold_minutes", "Tempo para pagar o Pix (min)", 5, 60], ["slot_step_min", "Horários oferecidos a cada (min)", 5, 120],

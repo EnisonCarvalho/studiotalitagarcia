@@ -328,6 +328,24 @@
   --christmas-snow: oklch(0.99 0.006 80);
 }
 .christmas-hat, .public-home header > .home-decoration__lights { display: none; }
+.christmas-greeting { display: none; }
+.public-home:has([data-theme="christmas"]) .christmas-greeting {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 21px;
+  transform: translateX(-50%);
+  font-family: var(--font-script);
+  font-size: 30px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--christmas-champagne);
+  text-shadow: 0 0 8px color-mix(in oklch, var(--christmas-gold) 35%, transparent);
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .public-home:has([data-theme="christmas"]) .christmas-greeting { top: 3px; font-size: 23px; }
+}
 .public-home:has(.home-decoration[data-theme="christmas"]) {
   --background: oklch(0.96 0.021 65);
   --cream: var(--christmas-champagne);

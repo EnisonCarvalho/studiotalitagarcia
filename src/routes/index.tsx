@@ -67,6 +67,7 @@ function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur">
       <ChristmasLights />
+      <span className="christmas-greeting">Feliz Natal</span>
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
         <Logo />
         <nav className="hidden items-center gap-7 lg:flex" aria-label="Principal">

@@ -27,10 +27,10 @@
 - [x] Financeiro e Atendimentos: preparar cálculos, filtros, formulários, histórico e exportações; 31 testes direcionados passaram, interfaces verificadas em desktop/celular com acesso simulado, PDF/Excel gerados com dados fictícios isolados.
 - [x] Aplicar estrutura aditiva aprovada e ativar os módulos; 81 agendamentos preservados integralmente, confirmado por comparação antes/depois. Backup recente não confirmado.
 - [x] Conferir ativação, cálculos e bloqueio de acesso público dos módulos: 32 testes passaram; tabelas e ações rejeitam visitantes; painel protegido e seleção pública verificados no computador/celular; build OK.
-- [ ] Validar gravações de conclusão/recebimento, deduplicação concorrente e recuperação com sessão administrativa real — sessão indisponível; não criar contas nem alterar agendamentos reais para testes.
+- [x] Validar conclusão/recebimento e reabertura no painel com conta e atendimento temporários; atualização por eventos entre abas passou. Deduplicação, recuperação e conflitos passaram em testes transacionais revertidos; nenhum agendamento real usado como teste.
 - [x] Completar operações administrativas e prioridade manual com exclusão recuperável: edição de concluídos e dados das clientes na estrutura atual; cancelamento, conclusão, reabertura, exclusão e recuperação auditados. Migração aditiva e testes transacionais isolados passaram, sem mudar os 81 agendamentos existentes.
 - [x] Atualizar indicadores, relatórios, catálogo, disponibilidade e auditorias após operações administrativas; proteger correções manuais no financeiro. 39 testes passaram e telas verificadas no computador/celular com dados simulados e gravações bloqueadas.
 - [x] Clientes: consulta protegida, histórico consolidado por contato, pesquisa, ordenação, páginas e serviços realizados; pagamentos comprovados sem duplicar receitas/sinais; testes de cálculos e atualização, telas desktop/celular com dados simulados. Consulta real somente leitura: 34 clientes e 81 agendamentos preservados. Sessão administrativa real indisponível.
-- [ ] Corrigir identificação por contatos compartilhados, mostrar registros individuais e somente clientes com concluídos.
-- [ ] Recuperar Amanda 17/12 com confirmação real e conferir todos os status e pagamentos históricos.
-- [ ] Atualizar módulos por eventos e validar regressões sem cobranças, com dados temporários revertidos.
+- [x] Corrigir identificação por contatos compartilhados, mostrar registros individuais e somente clientes com concluídos.
+- [x] Recuperar Amanda 17/12 com confirmação real e conferir todos os status e pagamentos históricos.
+- [x] Atualizar módulos por eventos e validar regressões sem cobranças, com dados temporários revertidos.

@@ -176,6 +176,13 @@
       "when": 1797641040895,
       "tag": "0024_filter_client_options_search",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797641072582,
+      "tag": "0025_restrict_client_registry_privileges",
+      "breakpoints": true
     }
   ]
 }

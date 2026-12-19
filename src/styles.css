@@ -366,7 +366,7 @@
 .public-home:has([data-theme="christmas"]) #servicos article h3 { color: var(--christmas-pine); }
 .public-home:has([data-theme="christmas"]) .studio-logo { position: relative; display: inline-block; }
 .public-home:has([data-theme="christmas"]) .christmas-hat {
-  display: block; position: absolute; width: 94%; height: 76%; left: -5%; top: -25%;
+  display: block; position: absolute; width: 94%; height: 76%; left: -5%; top: -35%;
   transform: rotate(-9deg); pointer-events: none; filter: drop-shadow(0 1px 1px var(--christmas-wine));
 }
 .christmas-hat__cloth { fill: var(--christmas-red); stroke: var(--christmas-gold); stroke-width: 0.5; }

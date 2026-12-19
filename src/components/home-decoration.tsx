@@ -22,9 +22,10 @@ const christmasMotifs: Motif[] = ["ornament", "gift", "star", "candy", "snow", "
 
 export function ChristmasHat() {
   return <svg className="christmas-hat" viewBox="0 0 64 48" aria-hidden="true" focusable="false">
-    <path className="christmas-hat__cloth" d="M14 34 Q17 7 38 5 Q52 4 56 22 L46 24 Q43 14 38 17 Q30 21 31 35 Z" />
-    <path className="christmas-hat__trim" d="M10 32 Q23 27 36 32 L36 40 Q23 35 10 40 Z" />
-    <circle className="christmas-hat__trim" cx="54" cy="26" r="7" />
+    <path className="christmas-hat__cloth" d="M10 31 Q14 10 32 5 Q49 0 55 20 L48 22 Q44 12 37 15 Q38 23 45 31 Z" />
+    <path className="christmas-hat__fold" d="M32 10 Q25 18 25 27" fill="none" />
+    <path className="christmas-hat__trim" d="M9 29 Q27 25 46 29 Q50 33 46 37 Q27 33 9 37 Q5 33 9 29 Z" />
+    <circle className="christmas-hat__trim" cx="53" cy="24" r="6" />
   </svg>;
 }
 
@@ -59,11 +60,16 @@ export function HomeDecoration({ theme = "original" }: { theme?: FestiveTheme })
       </svg>
       {theme === "christmas" && ["left", "right"].map(side => <svg key={side} className={`home-decoration__pine home-decoration__pine--${side}`} viewBox="0 0 160 110" fill="none" focusable="false">
         <g className="home-decoration__pine-needles" strokeLinecap="round">
-          <path d="M0 5 Q64 25 150 70 M0 8 Q32 50 48 103 M2 5 Q66 8 125 20" />
-          {[20, 40, 60, 80, 100, 120].map(x => <path key={x} d={`M${x} ${x * 0.43 + 8} l-7 -20 m7 20 l-19 7 m19 -7 l4 20 M${x} ${x * 0.1 + 7} l-8 -10 m8 10 l-8 11`} />)}
-          <path d="M12 25 l-12 9 m12 -9 l18 2 M23 48 l-19 5 m19 -5 l16 -1 M35 72 l-19 6 m19 -6 l17 -2 M44 91 l-19 5" />
+          <path className="home-decoration__pine-stem" d="M-5 6 Q55 12 141 50 M-4 8 Q20 43 36 96" />
+          {Array.from({ length: 16 }, (_, i) => {
+            const x = 7 + i * 8;
+            const y = 9 + i * 2.5;
+            const length = 18 - i * 0.55;
+            return <path key={i} d={`M${x} ${y} q-6 -5 -10 -${length} M${x} ${y} q-7 8 -${length} 10 M${x + 3} ${y + 1} q0 -9 -4 -${length - 2} M${x + 3} ${y + 1} q-3 10 -${length - 3} 15`} />;
+          })}
+          {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M${4 + i * 3.5} ${20 + i * 8} q-9 0 -18 -6 m18 6 q8 -3 11 -14`} />)}
         </g>
-        <g className="home-decoration__pine-berries"><circle cx="50" cy="32" r="5" /><circle cx="60" cy="38" r="4" /><circle cx="51" cy="43" r="4" /></g>
+        <g className="home-decoration__pine-berries"><circle cx="28" cy="24" r="3.5" /><circle cx="35" cy="27" r="3" /><circle cx="29" cy="31" r="3" /></g>
       </svg>)}
     </div>
   );

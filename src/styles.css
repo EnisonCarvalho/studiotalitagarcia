@@ -366,11 +366,12 @@
 .public-home:has([data-theme="christmas"]) #servicos article h3 { color: var(--christmas-pine); }
 .public-home:has([data-theme="christmas"]) .studio-logo { position: relative; display: inline-block; }
 .public-home:has([data-theme="christmas"]) .christmas-hat {
-  display: block; position: absolute; width: 85%; height: 70%; left: -13%; top: -20%;
-  transform: rotate(-16deg); pointer-events: none; filter: drop-shadow(0 1px 1px var(--christmas-wine));
+  display: block; position: absolute; width: 94%; height: 76%; left: -5%; top: -25%;
+  transform: rotate(-9deg); pointer-events: none; filter: drop-shadow(0 1px 1px var(--christmas-wine));
 }
 .christmas-hat__cloth { fill: var(--christmas-red); stroke: var(--christmas-gold); stroke-width: 0.5; }
 .christmas-hat__trim { fill: var(--christmas-snow); }
+.christmas-hat__fold { stroke: var(--christmas-wine-light); stroke-width: 1.8; opacity: 0.45; }
 .public-home:has([data-theme="christmas"]) header > .home-decoration__lights {
   display: block; top: 0; height: 24px; pointer-events: none;
   --decoration-champagne: var(--christmas-gold);
@@ -399,13 +400,14 @@
 .public-home header > .home-decoration__lights > path { opacity: 0.65; }
 .public-home header > .home-decoration__lights ellipse { filter: drop-shadow(0 0 3px var(--christmas-gold)); }
 .home-decoration--christmas .home-decoration__motif--snow { filter: drop-shadow(0 0 1px var(--christmas-gold)); }
-.home-decoration__pine { position: absolute; top: 78px; width: 150px; height: 105px; opacity: 0.8; }
-.home-decoration__pine--left { left: -12px; }
-.home-decoration__pine--right { right: -12px; transform: scaleX(-1); }
-.home-decoration__pine-needles { stroke: var(--christmas-pine); stroke-width: 2; }
+.home-decoration__pine { position: absolute; top: 76px; width: 126px; height: 88px; opacity: 0.66; }
+.home-decoration__pine--left { left: -6px; }
+.home-decoration__pine--right { right: -6px; transform: scaleX(-1); }
+.home-decoration__pine-needles { stroke: var(--christmas-pine); stroke-width: 1.15; }
+.home-decoration__pine-stem { stroke: var(--christmas-gold); stroke-width: 0.85; }
 .home-decoration__pine-berries { fill: var(--christmas-wine-light); stroke: var(--christmas-gold); stroke-width: 0.6; }
 @media (max-width: 640px) {
-  .home-decoration__pine { width: 76px; height: 58px; top: 76px; opacity: 0.65; }
+  .home-decoration__pine { width: 68px; height: 48px; top: 76px; opacity: 0.58; }
   .home-decoration--christmas .home-decoration__motif { --float-opacity: 0.44; }
   .home-decoration--christmas :is(.home-decoration__motif--gift, .home-decoration__motif--ornament) { width: 32px; height: 32px; }
   .home-decoration--christmas .home-decoration__motif--candy { width: 28px; height: 28px; }

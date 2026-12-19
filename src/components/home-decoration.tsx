@@ -1,6 +1,6 @@
 import { useFestiveTheme, type FestiveTheme } from "@/lib/festive-theme";
 
-type Motif = "lashes" | "nail" | "polish" | "heart" | "sparkle" | "particle" | "snow" | "star" | "bow" | "ornament";
+type Motif = "lashes" | "nail" | "polish" | "heart" | "sparkle" | "particle" | "snow" | "star" | "bow" | "ornament" | "gift" | "candy";
 
 const paths: Record<Motif, string> = {
   lashes: "M5 13 Q16 23 27 13 M7 15 L4 19 M11 18 L9 23 M16 19 L16 25 M21 18 L23 23 M25 15 L28 19",
@@ -13,10 +13,27 @@ const paths: Record<Motif, string> = {
   star: "M16 3 L20 11 L29 12 L22 19 L24 28 L16 24 L8 28 L10 19 L3 12 L12 11 Z",
   bow: "M16 15 C6 1 1 8 6 17 Q10 21 16 15 C26 1 31 8 26 17 Q22 21 16 15 Z M14 17 L9 28 L14 25 L16 28 L18 17 M18 17 L23 28 L25 24 L29 25 L21 16",
   ornament: "M13 5 H19 V9 H13 Z M16 5 V2 M16 9 A10 10 0 1 1 16 29 A10 10 0 1 1 16 9 M7 17 Q16 23 25 17 M11 13 Q9 16 10 19",
+  gift: "M5 14 H27 V28 H5 Z M3 10 H29 V15 H3 Z M14 10 H18 V28 H14 Z M16 10 C2 10 7 0 13 5 Z M16 10 C30 10 25 0 19 5 Z",
+  candy: "M12 28 V10 C12 0 27 0 27 10 V13 H22 V10 C22 6 17 6 17 10 V28 Z M12 14 L17 17 M12 21 L17 24 M15 5 L19 8 M23 4 L23 8",
 };
 
 const motifs: Motif[] = ["lashes", "heart", "polish", "sparkle", "nail", "sparkle", "heart", "lashes", "particle", "polish", "heart", "particle"];
-const christmasMotifs: Motif[] = ["snow", "bow", "star", "ornament", "snow", "sparkle", "snow", "bow", "particle", "star", "ornament", "particle"];
+const christmasMotifs: Motif[] = ["ornament", "gift", "star", "candy", "snow", "sparkle", "snow", "bow", "particle", "star", "ornament", "particle"];
+
+export function ChristmasHat() {
+  return <svg className="christmas-hat" viewBox="0 0 64 48" aria-hidden="true" focusable="false">
+    <path className="christmas-hat__cloth" d="M14 34 Q17 7 38 5 Q52 4 56 22 L46 24 Q43 14 38 17 Q30 21 31 35 Z" />
+    <path className="christmas-hat__trim" d="M10 32 Q23 27 36 32 L36 40 Q23 35 10 40 Z" />
+    <circle className="christmas-hat__trim" cx="54" cy="26" r="7" />
+  </svg>;
+}
+
+export function ChristmasLights() {
+  return <svg className="home-decoration__lights" viewBox="0 0 1200 45" preserveAspectRatio="none" fill="none" aria-hidden="true" focusable="false">
+    <path d="M0 5 Q150 40 300 5 Q450 40 600 5 Q750 40 900 5 Q1050 40 1200 5" />
+    {[75, 150, 225, 375, 450, 525, 675, 750, 825, 975, 1050, 1125].map((x, index) => <ellipse key={x} cx={x} cy={index % 3 === 1 ? 26 : 22} rx="3" ry="5" style={{ animationDelay: `${index * -0.7}s` }} />)}
+  </svg>;
+}
 
 export function ThemedHomeDecoration() {
   const { data } = useFestiveTheme();
@@ -30,6 +47,8 @@ export function HomeDecoration({ theme = "original" }: { theme?: FestiveTheme })
       {(theme === "christmas" ? christmasMotifs : motifs).map((motif, index) => (
         <svg key={`${motif}-${index}`} className={`home-decoration__motif home-decoration__motif--${motif}`} viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round" focusable="false">
           <path d={paths[motif]} />
+          {theme === "christmas" && motif === "gift" && <path d="M14 10 H18 V28 H14 Z M3 12 H29 M16 10 C2 10 7 0 13 5 Z M16 10 C30 10 25 0 19 5 Z" className="home-decoration__ribbon" />}
+          {theme === "christmas" && motif === "ornament" && <path d="M11 13 Q8 17 10 20" className="home-decoration__shine" fill="none" />}
         </svg>
       ))}
       <svg className="home-decoration__line home-decoration__line--top" viewBox="0 0 400 120" fill="none" focusable="false">
@@ -38,10 +57,14 @@ export function HomeDecoration({ theme = "original" }: { theme?: FestiveTheme })
       <svg className="home-decoration__line home-decoration__line--bottom" viewBox="0 0 400 120" fill="none" focusable="false">
         <path d="M0 0 Q210 15 400 120" />
       </svg>
-      {theme === "christmas" && <svg className="home-decoration__lights" viewBox="0 0 1200 45" preserveAspectRatio="none" fill="none" focusable="false">
-        <path d="M0 5 Q150 40 300 5 Q450 40 600 5 Q750 40 900 5 Q1050 40 1200 5" />
-        {[75, 150, 225, 375, 450, 525, 675, 750, 825, 975, 1050, 1125].map((x, index) => <ellipse key={x} cx={x} cy={index % 3 === 1 ? 26 : 22} rx="3" ry="5" style={{ animationDelay: `${index * -0.7}s` }} />)}
-      </svg>}
+      {theme === "christmas" && ["left", "right"].map(side => <svg key={side} className={`home-decoration__pine home-decoration__pine--${side}`} viewBox="0 0 160 110" fill="none" focusable="false">
+        <g className="home-decoration__pine-needles" strokeLinecap="round">
+          <path d="M0 5 Q64 25 150 70 M0 8 Q32 50 48 103 M2 5 Q66 8 125 20" />
+          {[20, 40, 60, 80, 100, 120].map(x => <path key={x} d={`M${x} ${x * 0.43 + 8} l-7 -20 m7 20 l-19 7 m19 -7 l4 20 M${x} ${x * 0.1 + 7} l-8 -10 m8 10 l-8 11`} />)}
+          <path d="M12 25 l-12 9 m12 -9 l18 2 M23 48 l-19 5 m19 -5 l16 -1 M35 72 l-19 6 m19 -6 l17 -2 M44 91 l-19 5" />
+        </g>
+        <g className="home-decoration__pine-berries"><circle cx="50" cy="32" r="5" /><circle cx="60" cy="38" r="4" /><circle cx="51" cy="43" r="4" /></g>
+      </svg>)}
     </div>
   );
 }

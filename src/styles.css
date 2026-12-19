@@ -316,3 +316,97 @@
 .finance-revenue { color: #26734b; }
 .finance-expense { color: #b43e43; }
 .finance-profit { color: #2869a6; }
+
+/* Festive skin is confined to the public home; Original inherits every original token. */
+.public-home {
+  --christmas-wine: oklch(0.37 0.115 15);
+  --christmas-wine-light: oklch(0.44 0.13 15);
+  --christmas-red: oklch(0.55 0.19 25);
+  --christmas-pine: oklch(0.36 0.06 155);
+  --christmas-gold: oklch(0.75 0.1 80);
+  --christmas-champagne: oklch(0.96 0.025 75);
+  --christmas-snow: oklch(0.99 0.006 80);
+}
+.christmas-hat, .public-home header > .home-decoration__lights { display: none; }
+.public-home:has(.home-decoration[data-theme="christmas"]) {
+  --background: oklch(0.96 0.021 65);
+  --cream: var(--christmas-champagne);
+  --blush: oklch(0.93 0.03 28);
+  --secondary: oklch(0.93 0.023 45);
+  --card: oklch(0.98 0.018 65);
+  --primary: var(--christmas-wine);
+  --primary-foreground: var(--christmas-snow);
+  --cta: var(--christmas-wine);
+  --cta-foreground: var(--christmas-snow);
+  --border: oklch(0.81 0.055 75);
+  --ring: var(--christmas-gold);
+  background: radial-gradient(ellipse at 12% 8%, var(--blush), transparent 45%), var(--background);
+}
+.public-home:has([data-theme="christmas"]) :is(header, footer) {
+  background: linear-gradient(115deg, var(--christmas-wine), var(--christmas-wine-light), var(--christmas-wine));
+  color: var(--christmas-snow);
+  border-color: var(--christmas-gold);
+}
+.public-home:has([data-theme="christmas"]) :is(header, footer) .text-muted-foreground { color: var(--christmas-champagne); }
+.public-home:has([data-theme="christmas"]) :is(header, footer) a:hover { color: var(--christmas-gold); }
+.public-home:has([data-theme="christmas"]) :is(h1, h2, h3) { color: var(--christmas-wine); }
+.public-home:has([data-theme="christmas"]) :is(h1 em, #sobre .italic) { color: var(--christmas-pine); }
+.public-home:has([data-theme="christmas"]) :is(a.bg-cta, a.bg-primary) {
+  background-image: linear-gradient(115deg, var(--christmas-wine), var(--christmas-wine-light), var(--christmas-wine));
+  /* Inset gold rim preserves the exact size and position of existing buttons. */
+  box-shadow: inset 0 0 0 1.5px var(--christmas-gold), 0 3px 12px color-mix(in oklch, var(--christmas-wine) 15%, transparent);
+}
+.public-home:has([data-theme="christmas"]) :is(a.bg-cta, a.bg-primary):hover {
+  box-shadow: inset 0 0 0 1.5px var(--christmas-gold), 0 0 14px color-mix(in oklch, var(--christmas-gold) 28%, transparent);
+}
+.public-home:has([data-theme="christmas"]) :is(#servicos article, #precos .bg-card) {
+  background: linear-gradient(145deg, var(--card), var(--christmas-champagne));
+  box-shadow: inset 0 0 0 1px var(--christmas-gold), 0 6px 24px color-mix(in oklch, var(--christmas-wine) 6%, transparent);
+}
+.public-home:has([data-theme="christmas"]) #servicos article h3 { color: var(--christmas-pine); }
+.public-home:has([data-theme="christmas"]) .studio-logo { position: relative; display: inline-block; }
+.public-home:has([data-theme="christmas"]) .christmas-hat {
+  display: block; position: absolute; width: 85%; height: 70%; left: -13%; top: -20%;
+  transform: rotate(-16deg); pointer-events: none; filter: drop-shadow(0 1px 1px var(--christmas-wine));
+}
+.christmas-hat__cloth { fill: var(--christmas-red); stroke: var(--christmas-gold); stroke-width: 0.5; }
+.christmas-hat__trim { fill: var(--christmas-snow); }
+.public-home:has([data-theme="christmas"]) header > .home-decoration__lights {
+  display: block; top: 0; height: 24px; pointer-events: none;
+  --decoration-champagne: var(--christmas-gold);
+}
+.public-home:has([data-theme="christmas"]) .home-decoration--christmas {
+  --decoration-rose: var(--christmas-wine-light);
+  --decoration-pink: oklch(0.66 0.12 12);
+  --decoration-gold: var(--christmas-gold);
+  --decoration-champagne: var(--christmas-gold);
+  --decoration-snow: var(--christmas-snow);
+}
+.home-decoration--christmas .home-decoration__motif { --float-opacity: 0.56; }
+.home-decoration--christmas .home-decoration__motif--ornament {
+  width: 44px; height: 44px; fill: currentColor; stroke: var(--christmas-gold);
+}
+.home-decoration--christmas .home-decoration__motif--gift {
+  width: 46px; height: 46px; color: var(--christmas-pine); fill: currentColor; stroke: var(--christmas-gold);
+}
+.home-decoration--christmas .home-decoration__motif--candy {
+  width: 38px; height: 38px; color: var(--christmas-wine-light); fill: var(--christmas-snow); stroke-width: 2;
+}
+.home-decoration--christmas .home-decoration__motif--star { fill: currentColor; width: 28px; height: 28px; }
+.home-decoration--christmas .home-decoration__motif--bow { fill: currentColor; stroke: var(--christmas-gold); }
+.home-decoration__ribbon { fill: var(--christmas-gold); }
+.home-decoration__shine { stroke: var(--christmas-snow); stroke-width: 2; }
+.public-home header > .home-decoration__lights > path { opacity: 0.65; }
+.public-home header > .home-decoration__lights ellipse { filter: drop-shadow(0 0 3px var(--christmas-gold)); }
+.home-decoration--christmas .home-decoration__motif--snow { filter: drop-shadow(0 0 1px var(--christmas-gold)); }
+.home-decoration__pine { position: absolute; top: 78px; width: 150px; height: 105px; opacity: 0.8; }
+.home-decoration__pine--left { left: -12px; }
+.home-decoration__pine--right { right: -12px; transform: scaleX(-1); }
+.home-decoration__pine-needles { stroke: var(--christmas-pine); stroke-width: 2; }
+.home-decoration__pine-berries { fill: var(--christmas-wine-light); stroke: var(--christmas-gold); stroke-width: 0.6; }
+@media (max-width: 640px) {
+  .home-decoration__pine { width: 76px; height: 58px; top: 76px; opacity: 0.65; }
+  .home-decoration--christmas .home-decoration__motif { --float-opacity: 0.44; }
+  .home-decoration--christmas :is(.home-decoration__motif--gift, .home-decoration__motif--ornament) { width: 32px; height: 32px; }
+  .home-decoration--christmas .home-decoration__motif--candy { width: 28px; height: 28px; }
+}

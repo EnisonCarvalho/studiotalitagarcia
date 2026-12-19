@@ -36,3 +36,5 @@
 - [x] Atualizar módulos por eventos e validar regressões sem cobranças, com dados temporários revertidos.
 - [x] Identificar clientes por UUID permanente, com seleção/criação/correção no formulário manual e testes direcionados; 87 agendamentos preservados e vinculados.
 - [x] Temas Festivos em Ajustes: Original/Natalino persistidos, decoração reutilizada; quatro testes novos e alternância real por eventos aprovados no computador/celular, incluindo movimento reduzido. Original restaurado e 87 agendamentos com fingerprint intacto; acesso temporário removido.
+
+- [x] Aprimorar a estilização do Natalino conforme referência; Original restaurado em testes, fotos/textos/posições preservados, computador/celular e quatro testes do controle aprovados; sem alterações em dados.

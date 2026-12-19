@@ -11,7 +11,7 @@ import {
   type Category, type Photo,
 } from "@/content/site";
 import { Testimonials } from "@/components/testimonials";
-import { ThemedHomeDecoration } from "@/components/home-decoration";
+import { ChristmasHat, ChristmasLights, ThemedHomeDecoration } from "@/components/home-decoration";
 
 const TITLE = "Studio Talita Garcia | Cílios, Sobrancelhas, Unhas e Depilação";
 const DESC = "Studio de beleza com extensão de cílios, design de sobrancelhas, manicure, unhas em gel e acrílico e depilação. Agende pelo WhatsApp.";
@@ -55,8 +55,9 @@ function Img({ photo, className = "" }: { photo: Photo; className?: string }) {
 
 function Logo({ className = "h-12 w-12" }: { className?: string }) {
   return (
-    <a href="#inicio" aria-label="Studio Talita Garcia — início" className="shrink-0 leading-none">
+    <a href="#inicio" aria-label="Studio Talita Garcia — início" className="studio-logo shrink-0 leading-none">
       <img src={LOGO} alt="Logo do Studio Talita Garcia" className={className} />
+      <ChristmasHat />
     </a>
   );
 }
@@ -65,6 +66,7 @@ function Header() {
   const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur">
+      <ChristmasLights />
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
         <Logo />
         <nav className="hidden items-center gap-7 lg:flex" aria-label="Principal">
@@ -165,7 +167,7 @@ function Gallery() {
 function Index() {
   const wa = whatsappLink(GENERAL_MESSAGE);
   return (
-    <div className="min-h-screen pb-20 lg:pb-0">
+    <div className="public-home min-h-screen pb-20 lg:pb-0">
       <ThemedHomeDecoration />
       <Header />
       <main>

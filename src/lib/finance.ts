@@ -13,7 +13,7 @@ export type Attendance = {
  id: string; service_id: string | null; service_name: string; customer_name: string; category: string;
  starts_at: string; ends_at: string; total_cents: number; status: string; origin: string;
  received_cents: number | null; received_on: string | null; revenue_deleted: boolean;
- customer_phone?: string; customer_email?: string; duration_min?: number;
+ customer_phone?: string; customer_email?: string; duration_min?: number; client_id?: string | null;
  deleted_at?: string | null; admin_status_override?: boolean;
 };
 export type FinanceData = { entries: FinancialEntry[]; bookings: Attendance[] };

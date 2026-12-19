@@ -164,6 +164,7 @@ export type Database = {
           admin_status_override: boolean
           balance_cents: number
           block_end: string
+          client_id: string | null
           created_at: string
           customer_email: string
           customer_name: string
@@ -193,6 +194,7 @@ export type Database = {
           admin_status_override?: boolean
           balance_cents: number
           block_end: string
+          client_id?: string | null
           created_at?: string
           customer_email: string
           customer_name: string
@@ -221,6 +223,7 @@ export type Database = {
           admin_status_override?: boolean
           balance_cents?: number
           block_end?: string
+          client_id?: string | null
           created_at?: string
           customer_email?: string
           customer_name?: string
@@ -245,6 +248,13 @@ export type Database = {
           total_cents?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "bookings_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "bookings_service_id_fkey"
             columns: ["service_id"]
@@ -329,6 +339,40 @@ export type Database = {
           day?: string
           note?: string | null
           open_time?: string | null
+        }
+        Relationships: []
+      }
+      clients: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          name: string
+          normalized_email: string
+          normalized_name: string
+          normalized_phone: string
+          phone: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string
+          id?: string
+          name: string
+          normalized_email?: string
+          normalized_name: string
+          normalized_phone: string
+          phone: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string
+          normalized_email?: string
+          normalized_name?: string
+          normalized_phone?: string
+          phone?: string
         }
         Relationships: []
       }
@@ -522,6 +566,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_client_options: {
+        Args: { _include_id?: string; _query?: string }
+        Returns: Json
+      }
       admin_clients: {
         Args: { _offset?: number; _query?: string; _sort?: string }
         Returns: Json
@@ -550,16 +598,42 @@ export type Database = {
             }
             Returns: string
           }
-      admin_reschedule_booking: {
-        Args: {
-          _email: string
-          _id: string
-          _name: string
-          _phone: string
-          _starts_at: string
-        }
-        Returns: undefined
-      }
+        | {
+            Args: {
+              _addon_ids: string[]
+              _client_id: string
+              _email: string
+              _name: string
+              _paid_deposit_cents: number
+              _phone: string
+              _service_id: string
+              _starts_at: string
+            }
+            Returns: string
+          }
+      admin_reschedule_booking:
+        | {
+            Args: {
+              _email: string
+              _id: string
+              _name: string
+              _phone: string
+              _starts_at: string
+            }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              _client_id: string
+              _create_client: boolean
+              _email: string
+              _id: string
+              _name: string
+              _phone: string
+              _starts_at: string
+            }
+            Returns: undefined
+          }
       apply_payment_status: {
         Args: { _booking_id: string; _mp_status: string; _payment_id: string }
         Returns: Database["public"]["Enums"]["booking_status"]
@@ -583,17 +657,30 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
-      create_booking: {
-        Args: {
-          _addon_ids: string[]
-          _email: string
-          _name: string
-          _phone: string
-          _service_id: string
-          _starts_at: string
-        }
-        Returns: string
-      }
+      create_booking:
+        | {
+            Args: {
+              _addon_ids: string[]
+              _email: string
+              _name: string
+              _phone: string
+              _service_id: string
+              _starts_at: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _addon_ids: string[]
+              _client_id: string
+              _email: string
+              _name: string
+              _phone: string
+              _service_id: string
+              _starts_at: string
+            }
+            Returns: string
+          }
       finance_is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       finance_page: { Args: { _offset?: number }; Returns: Json }
       get_booking_public: {
@@ -622,6 +709,15 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      resolve_client_id: {
+        Args: {
+          _allow_match: boolean
+          _email: string
+          _name: string
+          _phone: string
+        }
+        Returns: string
       }
       sync_booking_revenue: {
         Args: { _correct?: boolean; _id: string }

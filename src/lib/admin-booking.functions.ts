@@ -8,13 +8,17 @@ export const saveAdminBooking = createServerFn({ method: "POST" })
   .inputValidator((input) => adminBookingSchema.extend({
     id: z.string().uuid().optional(), serviceId: z.string().uuid().optional(), addonIds: z.array(z.string().uuid()).default([]),
     paidDepositCents: z.number().int().min(0).max(10_000_000).default(0),
+    clientId: z.string().uuid().nullable(), createClient: z.boolean(),
   }).parse(input))
   .handler(async ({ data, context }) => {
     const { checkFinanceAdmin } = await import("./finance-access.server");
     await checkFinanceAdmin(context.supabase, context.userId);
+    if (!data.createClient && !data.clientId) throw new Error("invalid_client");
+    const linkedClient = data.createClient ? null : data.clientId;
     if (data.id) {
       const { error } = await context.supabase.rpc("admin_reschedule_booking", {
         _id: data.id, _starts_at: data.startsAt, _name: data.name, _phone: data.phone, _email: data.email,
+        _client_id: linkedClient as string, _create_client: data.createClient,
       });
       if (error) throw new Error(error.message);
       return { id: data.id };
@@ -23,6 +27,7 @@ export const saveAdminBooking = createServerFn({ method: "POST" })
     const { data: id, error } = await context.supabase.rpc("admin_create_booking", {
       _service_id: data.serviceId, _addon_ids: data.addonIds, _starts_at: data.startsAt,
       _name: data.name, _phone: data.phone, _email: data.email, _paid_deposit_cents: data.paidDepositCents,
+      _client_id: linkedClient as string,
     });
     if (error) throw new Error(error.message);
     return { id };

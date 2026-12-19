@@ -7,15 +7,19 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { saveAdminBooking } from "@/lib/admin-booking.functions";
+import { getAdminClientOptions } from "@/lib/clients.functions";
 import { brl, fmtTime, friendlyError, localDay, manualPayment, totals } from "@/lib/booking-rules";
 
 type Booking = Database["public"]["Tables"]["bookings"]["Row"];
-type EditableBooking = Pick<Booking, "id" | "customer_name" | "customer_phone" | "customer_email" | "starts_at" | "service_id" | "service_name" | "duration_min" | "total_cents">;
+type EditableBooking = Pick<Booking, "id" | "customer_name" | "customer_phone" | "customer_email" | "starts_at" | "service_id" | "service_name" | "duration_min" | "total_cents" | "client_id">;
 const input = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
 
 export function BookingEditor({ booking, onClose }: { booking?: EditableBooking; onClose: () => void }) {
   const qc = useQueryClient();
   const save = useServerFn(saveAdminBooking);
+  const loadClients = useServerFn(getAdminClientOptions);
+  const [clientId, setClientId] = useState(booking?.client_id ?? "new");
+  const [clientQuery, setClientQuery] = useState("");
   const [name, setName] = useState(booking?.customer_name ?? "");
   const [phone, setPhone] = useState(booking?.customer_phone ?? "");
   const [email, setEmail] = useState(booking?.customer_email ?? "");
@@ -32,6 +36,7 @@ export function BookingEditor({ booking, onClose }: { booking?: EditableBooking;
     if (addons.error) throw addons.error;
     return { services: services.data, addons: addons.data };
   } });
+  const clients = useQuery({ queryKey: ["admin-client-options", clientQuery, booking?.client_id ?? null], queryFn: () => loadClients({ data: { query: clientQuery, includeId: booking?.client_id ?? null } }), staleTime: 0 });
   const service = catalog.data?.services.find((s) => s.id === serviceId);
   const selectedAddons = catalog.data?.addons.filter((a) => addonIds.includes(a.id)) ?? [];
   const totalCents = service ? totals(service, selectedAddons).price : 0;
@@ -46,6 +51,7 @@ export function BookingEditor({ booking, onClose }: { booking?: EditableBooking;
       const payment = booking ? null : manualPayment(totalCents, paidDepositCents);
       await save({ data: { name, phone, email, startsAt: new Date(`${day}T${time}:00-03:00`).toISOString(), addonIds,
         paidDepositCents: payment?.depositCents ?? 0,
+        clientId: clientId === "new" ? null : clientId, createClient: clientId === "new",
         ...(booking ? { id: booking.id } : { serviceId }) } });
       await Promise.all(["admin-bookings", "slots", "admin-audit", "management-data", "finance-audit"].map(key => qc.invalidateQueries({ queryKey: [key] })));
       toast.success(booking ? "Agendamento atualizado." : "Agendamento manual cadastrado. Nenhuma cobrança foi criada.");
@@ -69,6 +75,16 @@ export function BookingEditor({ booking, onClose }: { booking?: EditableBooking;
       {service && <p className="rounded-lg bg-muted p-3 text-sm" aria-live="polite">Total {brl(totalCents)} · Restante a pagar <strong>{brl(remainingCents)}</strong></p>}
     </>}
     {booking && <p className="text-sm text-muted-foreground">{booking.service_name} · {booking.duration_min} min · {brl(booking.total_cents)}</p>}
+    <div className="grid gap-3 rounded-lg border border-border p-3">
+      <label className="grid gap-1 text-sm">Buscar cliente cadastrada<input className={input} maxLength={100} value={clientQuery} onChange={(e) => setClientQuery(e.target.value)} placeholder="Nome ou telefone" /></label>
+      <label className="grid gap-1 text-sm">Cliente<select className={input} value={clientId} onChange={(e) => {
+        const id = e.target.value; setClientId(id);
+        const selected = clients.data?.rows.find(c => c.id === id);
+        if (selected) { setName(selected.name); setPhone(selected.phone); setEmail(selected.email); }
+      }}><option value="new">Cadastrar nova cliente</option>{clients.data?.rows.map(c => <option key={c.id} value={c.id}>{c.name} · {c.phone} · {c.id.slice(0, 8)}</option>)}</select></label>
+      {clients.isError && <p role="alert" className="text-sm text-destructive">Não foi possível consultar as clientes cadastradas.</p>}
+      <p className="text-xs text-muted-foreground">Cada cadastro possui identificação própria. Em caso de dúvida, cadastre uma nova cliente; o vínculo pode ser corrigido aqui sem alterar pagamentos.</p>
+    </div>
     <label className="grid gap-1 text-sm">Nome da cliente<input className={input} required minLength={2} maxLength={100} value={name} onChange={(e) => setName(e.target.value)} /></label>
     <label className="grid gap-1 text-sm">WhatsApp<input className={input} required type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
     <label className="grid gap-1 text-sm">E-mail (opcional)<input className={input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>

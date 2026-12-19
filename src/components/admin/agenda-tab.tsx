@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Loader2, MessageCircle, Plus, Pencil } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,6 +9,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { BookingEditor } from "./booking-editor";
 import type { Database } from "@/integrations/supabase/types";
 import { AttendanceActions } from "./attendance-actions";
+import { useServerFn } from "@tanstack/react-start";
+import { reconcileAdminBookings } from "@/lib/admin-booking.functions";
 
 type Booking = Database["public"]["Tables"]["bookings"]["Row"];
 const PAYMENT: Record<string, string> = { approved: "Aprovado", pending: "Pendente", in_process: "Em análise", awaiting: "Aguardando", rejected: "Recusado", cancelled: "Cancelado", expired: "Expirado", manual_unpaid: "Manual · sinal não pago", manual_paid: "Manual · sinal pago", refunded: "Devolvido", charged_back: "Contestado", approved_conflict: "Aprovado · conflito de horário" };
@@ -26,6 +28,8 @@ function range(view: View, anchor: Date): [Date, Date] {
 }
 
 export function AgendaTab({ openBookingId, onBookingOpened }: { openBookingId: string | null; onBookingOpened: () => void }) {
+  const reconcile = useServerFn(reconcileAdminBookings);
+  const qc = useQueryClient();
   const [view, setView] = useState<View>("dia");
   const [anchor, setAnchor] = useState(new Date());
   const [status, setStatus] = useState<string>("ativos");
@@ -54,6 +58,18 @@ export function AgendaTab({ openBookingId, onBookingOpened }: { openBookingId: s
       else if (status !== "todos" && status !== "excluidos") req = req.eq("status", status as "pending");
       const { data, error } = await req;
       if (error) throw error;
+      const candidates = (data ?? []).filter(b => ['pending','expired'].includes(b.status) && (b.mp_payment_id || b.status === 'pending') && !b.deleted_at && !b.admin_status_override);
+      if (candidates.length) {
+        const result = await reconcile({ data: { ids: candidates.map(b => b.id) } });
+        if (result.failed) toast.error('Não foi possível conferir alguns pagamentos. Tente atualizar a agenda.');
+        if (result.changed) {
+          void qc.invalidateQueries({ queryKey: ['management-data'] });
+          void qc.invalidateQueries({ queryKey: ['slots'] });
+          const refreshed = await req;
+          if (refreshed.error) throw refreshed.error;
+          return refreshed.data;
+        }
+      }
       return data;
     },
   });
@@ -73,7 +89,7 @@ export function AgendaTab({ openBookingId, onBookingOpened }: { openBookingId: s
         {(["dia", "semana", "mes", "historico"] as View[]).map((v) => (
           <Button variant="outline" size="sm" key={v} onClick={() => setView(v)} aria-pressed={view === v} className={view === v ? "border-primary font-medium" : ""}>{{ dia: "Dia", semana: "Semana", mes: "Mês", historico: "Histórico" }[v]}</Button>
         ))}
-        <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-lg border border-border bg-card px-3 py-1.5 text-sm">
+        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status dos agendamentos" className="rounded-lg border border-border bg-card px-3 py-1.5 text-sm">
           <option value="ativos">Confirmados e aguardando</option><option value="confirmed">Confirmados</option><option value="pending">Aguardando pagamento</option><option value="completed">Concluídos</option><option value="cancelled">Cancelados</option><option value="expired">Expirados</option><option value="todos">Todos</option><option value="excluidos">Excluídos</option>
         </select>
         <Button size="sm" onClick={() => setEditor("new")}><Plus />Novo agendamento</Button>

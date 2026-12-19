@@ -31,3 +31,6 @@
 - [x] Completar operações administrativas e prioridade manual com exclusão recuperável: edição de concluídos e dados das clientes na estrutura atual; cancelamento, conclusão, reabertura, exclusão e recuperação auditados. Migração aditiva e testes transacionais isolados passaram, sem mudar os 81 agendamentos existentes.
 - [x] Atualizar indicadores, relatórios, catálogo, disponibilidade e auditorias após operações administrativas; proteger correções manuais no financeiro. 39 testes passaram e telas verificadas no computador/celular com dados simulados e gravações bloqueadas.
 - [x] Clientes: consulta protegida, histórico consolidado por contato, pesquisa, ordenação, páginas e serviços realizados; pagamentos comprovados sem duplicar receitas/sinais; testes de cálculos e atualização, telas desktop/celular com dados simulados. Consulta real somente leitura: 34 clientes e 81 agendamentos preservados. Sessão administrativa real indisponível.
+- [ ] Corrigir identificação por contatos compartilhados, mostrar registros individuais e somente clientes com concluídos.
+- [ ] Recuperar Amanda 17/12 com confirmação real e conferir todos os status e pagamentos históricos.
+- [ ] Atualizar módulos por eventos e validar regressões sem cobranças, com dados temporários revertidos.

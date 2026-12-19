@@ -52,3 +52,14 @@ describe("reconciliação de status sem novas cobranças", () => {
     expect(mocks.rpc).not.toHaveBeenCalledWith("apply_payment_status", expect.anything());
   });
 });
+it('confere o identificador original quando a busca do provedor não retorna resultados', async()=>{
+ mocks.search.mockResolvedValue([]);
+ await status({data:{id:mocks.booking.id}});
+ expect(mocks.payment).toHaveBeenCalledWith('123');
+ expect(mocks.rpc).toHaveBeenCalledWith('apply_payment_status',expect.objectContaining({_mp_status:'approved'}));
+});
+it('não grava um expirado cujo Pix foi cancelado pelo provedor',async()=>{
+ mocks.payment.mockResolvedValue({id:123,status:'cancelled',external_reference:mocks.booking.id,transaction_amount:9});
+ await status({data:{id:mocks.booking.id}});
+ expect(mocks.rpc).not.toHaveBeenCalledWith('apply_payment_status',expect.anything());
+});

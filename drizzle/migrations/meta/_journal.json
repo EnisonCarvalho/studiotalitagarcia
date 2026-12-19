@@ -141,6 +141,27 @@
       "when": 1797265457312,
       "tag": "0019_preserve_client_payment_history_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797639638793,
+      "tag": "0020_correct_client_identity_and_management_updates",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797639793135,
+      "tag": "0021_idempotent_management_payment_reconciliation",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797639839298,
+      "tag": "0022_separate_insert_update_management_events",
+      "breakpoints": true
     }
   ]
 }

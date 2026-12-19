@@ -13,6 +13,7 @@ import { hasVerifiedAdmin } from "@/lib/admin-booking-schema";
 import { FinanceTab } from "@/components/admin/finance-tab";
 import { AttendanceTab } from "@/components/admin/attendance-tab";
 import { ClientsTab } from "@/components/admin/clients-tab";
+import { useManagementRealtime } from "@/components/admin/management-shared";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -66,6 +67,8 @@ function Admin() {
       return hasVerifiedAdmin(data === true, user.email_confirmed_at ?? null);
     },
   });
+
+  useManagementRealtime(user.id, role.data === true);
 
   async function signOut() {
     await qc.cancelQueries(); qc.clear();

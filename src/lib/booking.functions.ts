@@ -116,22 +116,12 @@ export const getBookingStatus = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => idSchema.parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: b } = await supabaseAdmin.from("bookings").select("id,status,mp_payment_id,deposit_cents").eq("id", data.id).single();
-    if (b && (b.status === "pending" || b.status === "expired") && b.mp_payment_id) {
+    const { data: b } = await supabaseAdmin.from("bookings").select("id,status,mp_payment_id,deposit_cents,admin_status_override,deleted_at").eq("id", data.id).single();
+    if (b) {
       try {
-        const { mpSearchByReference, mpGetPayment } = await import("@/lib/mercadopago.server");
-        const payments = await mpSearchByReference(b.id);
-        const p = payments.find((x) => x.status === "approved") ?? payments[0];
-        if (p) {
-          const payment = await mpGetPayment(String(p.id));
-          if (payment.external_reference === b.id && Math.round(payment.transaction_amount * 100) === b.deposit_cents) {
-            const { error } = await supabaseAdmin.rpc("apply_payment_status", { _booking_id: b.id, _payment_id: String(payment.id), _mp_status: payment.status });
-            if (error) throw new Error("payment_status_update_failed");
-          }
-        }
-      } catch (e) {
-        console.error("status refresh failed", e);
-      }
+        const { reconcileBookingPayment } = await import('./booking-reconciliation.server');
+        await reconcileBookingPayment(b);
+      } catch { console.error('status refresh failed'); }
     }
     const { data: pub } = await supabaseAdmin.rpc("get_booking_public", { _id: data.id }).maybeSingle();
     return pub ?? null;

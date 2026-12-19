@@ -21,7 +21,7 @@ export function ClientsTab() {
       <label className="grid gap-1 text-sm">Pesquisar por nome<input className={fieldClass} maxLength={100} value={query} onChange={e => update({ clientQuery: e.target.value, clientPage: '1', clientId: '' })}/></label>
       <label className="grid gap-1 text-sm">Ordenar clientes<select className={fieldClass} value={options.sort} onChange={e => update({ clientSort: e.target.value, clientPage: '1', clientId: '' })}><option value="last">Último atendimento (mais recente)</option><option value="count">Quantidade de atendimentos (maior primeiro)</option><option value="paid">Valor pago (maior primeiro)</option></select></label>
     </div>
-    <p className="text-xs text-muted-foreground">Clientes agrupados pelo telefone ou e-mail; sem contato, pelo nome. Contatos diferentes não são unidos apenas por nomes iguais. Valores consideram receitas ativas ou sinais comprovadamente pagos, nunca ambos, menos devoluções registradas. Receitas excluídas não são substituídas pelo sinal. Lançamentos sem atendimento vinculado só são atribuídos quando o nome identifica uma única cliente.</p>
+    <p className="text-xs text-muted-foreground">Somente clientes com atendimentos concluídos e não excluídos. Telefones ou e-mails compartilhados são separados pelo nome; sem contato, os registros ficam separados para evitar atribuições indevidas. Valores consideram receitas ativas ou sinais comprovadamente pagos, nunca ambos, menos devoluções registradas. Receitas excluídas não são substituídas pelo sinal. Lançamentos sem atendimento vinculado só são atribuídos quando o nome identifica uma única cliente.</p>
     {q.isPending && <p role="status">Carregando clientes…</p>}
     {q.isError && <p role="alert" className="text-destructive">Não foi possível consultar os clientes. <Button variant="ghost" size="sm" onClick={() => q.refetch()}>Tentar novamente</Button></p>}
     {q.data && <><Table headers={['Nome do cliente', 'Atendimentos realizados', 'Valor total efetivamente pago', 'Último atendimento']}>
@@ -31,6 +31,10 @@ export function ClientsTab() {
     <Dialog open={Boolean(selected)} onOpenChange={open => { if (!open) update({ clientId: '' }); }}><DialogContent><DialogHeader><DialogTitle>{selected?.name}</DialogTitle><DialogDescription>Quantidade de atendimentos concluídos por serviço, em todo o histórico.</DialogDescription></DialogHeader>
       <Table headers={['Serviço', 'Atendimentos realizados']}>{selected?.services.map(s => <tr key={s.name}><td>{s.name}</td><td>{s.quantity}</td></tr>)}</Table>
       {selected?.services.length === 0 && <p className="text-sm text-muted-foreground">Nenhum atendimento concluído.</p>}
+      <h3 className="font-medium">Registros que compõem a contagem</h3>
+      <div className="max-h-72 overflow-y-auto"><Table headers={['Data', 'Serviço', 'Registro']}>
+        {selected?.bookings?.map(b => <tr key={b.id}><td className="whitespace-nowrap">{fmtDateTime(b.starts_at)}</td><td>{b.service_name}</td><td><Button variant="link" className="h-auto p-0" onClick={() => update({ booking: b.id, clientId: '' })}>Abrir agendamento</Button><p className="text-xs text-muted-foreground break-all">{b.id}</p></td></tr>)}
+      </Table></div>
     </DialogContent></Dialog>
   </section>;
 }

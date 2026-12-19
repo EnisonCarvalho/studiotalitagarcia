@@ -4,6 +4,7 @@ export type ClientSummary = {
   attendance_count: number;
   paid_cents: number;
   last_attendance: string | null;
+  bookings?: { id: string; service_name: string; starts_at: string; status: string }[];
   services: { name: string; quantity: number }[];
 };
 export type ClientsPage = { rows: ClientSummary[]; total: number };

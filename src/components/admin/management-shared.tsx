@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { getRouteApi } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { getFinancePage } from '@/lib/finance.functions';
 import { FINANCE_SCHEMA_READY, PERIODS, periodRange, type FinanceData } from '@/lib/finance';
@@ -25,6 +26,27 @@ export function useManagementSearch() {
 }
 export function useRefreshManagement() {
  const qc=useQueryClient();return ()=>Promise.all(['management-data','admin-bookings','slots','admin-audit','finance-audit'].map(key=>qc.invalidateQueries({queryKey:[key]})));
+}
+export function useManagementRealtime(userId: string, enabled: boolean) {
+ const qc=useQueryClient();
+ useEffect(()=>{
+  if (!enabled) return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let subscribed=false;
+  const refresh=()=>{
+   if (timer) clearTimeout(timer);
+   timer=setTimeout(()=>{for(const key of ['management-data','admin-bookings','slots','admin-audit','finance-audit']) void qc.invalidateQueries({queryKey:[key]});},100);
+  };
+  const channel=supabase.channel(`studio-management:${userId}`,{config:{private:true}})
+   .on('broadcast',{event:'changed'},refresh)
+   .subscribe(status=>{
+    if(status!=='SUBSCRIBED') return;
+    const stale=qc.getQueryCache().findAll().some(q=>['management-data','admin-bookings'].includes(String(q.queryKey[0])) && q.state.fetchStatus!=='fetching' && Date.now()-q.state.dataUpdatedAt>10000);
+    if(subscribed || stale) refresh();
+    subscribed=true;
+   });
+  return ()=>{if(timer) clearTimeout(timer);void supabase.removeChannel(channel);};
+ },[qc,userId,enabled]);
 }
 export function ManagementFilters({children}:{children?:ReactNode}) {
  const {search,update}=useManagementSearch();
